@@ -18,7 +18,8 @@ namespace BillOrganizer
         /// <summary>qty was set by us (memo.cfgAuto), not by the player: "until X" then uses one batch of THIS recipe (the row "+" adds
         /// before the detail has recomputed the memo for the new recipe, so qty may still be the previous recipe's batch).</summary>
         public bool qtyAuto;
-        public ThingDef stuff;
+        /// <summary>Materials the bill may use: null = any (the recipe's default), empty = none, otherwise only these (Mats.Normalize).</summary>
+        public List<ThingDef> stuffs;
     }
 
     /// <summary>One step of an entry's group path (top level first), used to build the tree on the left.</summary>
@@ -561,14 +562,15 @@ namespace BillOrganizer
                     }
                     else if (o.mode == 3) bp.repeatMode = BillRepeatModeDefOf.Forever;
                 }
-                if (o.stuff != null && bill.ingredientFilter != null)
+                if (o.stuffs != null && bill.ingredientFilter != null)
                 {
-                    // the filter is shared by every ingredient of the recipe: only the other materials are switched off
+                    // the filter is shared by every ingredient of the recipe: only the materials left out are switched off
                     foreach (ThingDef d in bill.ingredientFilter.AllowedThingDefs.ToList())
-                        if (d.IsStuff && d != o.stuff) bill.ingredientFilter.SetAllow(d, false);
-                    bill.ingredientFilter.SetAllow(o.stuff, true);
-                    if (BillOrganizerMod.Settings.autoName && bill is IRenameable ren)
-                        ren.RenamableLabel = recipe.LabelCap + " (" + o.stuff.LabelCap + ")";
+                        if (d.IsStuff && !o.stuffs.Contains(d)) bill.ingredientFilter.SetAllow(d, false);
+                    foreach (ThingDef s in o.stuffs) bill.ingredientFilter.SetAllow(s, true);
+                    // automatic name with one or two materials; with more the vanilla name stays (the queue chip shows them)
+                    if (BillOrganizerMod.Settings.autoName && bill is IRenameable ren && o.stuffs.Count >= 1 && o.stuffs.Count <= 2)
+                        ren.RenamableLabel = recipe.LabelCap + " (" + Mats.Label(o.stuffs) + ")";
                 }
             }
             catch (Exception ex) { Log.Warning("[BillOrganizer] Could not apply the bill options for " + recipe.defName + ": " + ex.Message); }

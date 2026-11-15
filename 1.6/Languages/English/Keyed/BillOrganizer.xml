@@ -148,7 +148,7 @@
 	<BO_TimesTip>How many copies of this bill to add at once (up to the free space of the bill list).</BO_TimesTip>
 	<BO_Material>Material</BO_Material>
 	<BO_MatAny>Any (default)</BO_MatAny>
-	<BO_MaterialTip>Restrict the bill to one material. The number in the menu is the stock.</BO_MaterialTip>
+	<BO_MaterialTip>Left click: restrict the bill to one material. Right click: pick several materials. The number in the menu is the stock.</BO_MaterialTip>
 	<BO_MatSortTip>Order the materials by this stat.</BO_MatSortTip>
 	<BO_IngClickTip>Click: info, find on the map, queue it on another bench.</BO_IngClickTip>
 	<BO_IngInfo>Info card</BO_IngInfo>
@@ -178,7 +178,12 @@
 	<BO_MatNone>No material allowed</BO_MatNone>
 	<BO_MatSome>{0} of {1} allowed</BO_MatSome>
 	<BO_MatTipHead>Allowed materials</BO_MatTipHead>
-	<BO_MatClickTip>Click to change the material of this bill.</BO_MatClickTip>
+	<BO_MatClickTip>Click: one material for this bill. Right click: several materials.</BO_MatClickTip>
+	<BO_MatMulti>Several materials...</BO_MatMulti>
+	<BO_MatPlus>{0} + {1}</BO_MatPlus>
+	<BO_MatAllBtn>All</BO_MatAllBtn>
+	<BO_MatNoneBtn>None</BO_MatNoneBtn>
+	<BO_MatDefaultBtn>Default</BO_MatDefaultBtn>
 	<BO_QMoveUp>Move up (Shift: to the top). You can also drag the card.</BO_QMoveUp>
 	<BO_QMoveDown>Move down (Shift: to the bottom). You can also drag the card.</BO_QMoveDown>
 	<BO_QDelete>Delete</BO_QDelete>
@@ -319,7 +324,7 @@
 	<BO_TsArmor>Armor</BO_TsArmor>
 	<BO_TsOuter>Outerwear</BO_TsOuter>
 	<BO_TsClothes>Clothes</BO_TsClothes>
-	<BO_MatRowClickTip>Click: make the bill with this material (click again: any material).</BO_MatRowClickTip>
+	<BO_MatRowClickTip>Click: make the bill with this material only (click again: any material). Ctrl+click: add or remove this material.</BO_MatRowClickTip>
 	<BO_StepTip>-/+ {0} per click.</BO_StepTip>
 	<BO_StepKeys>{0}+click x10, {1}+click x100.</BO_StepKeys>
 	<!-- bonuses and effects (Bonus.cs) -->

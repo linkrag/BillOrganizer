@@ -9,14 +9,14 @@
 [*][b]Bonuses and effects[/b]: what an item does beyond its combat stats. Covers stats when worn or equipped (mechanitor bandwidth, psychic sensitivity, move speed...), granted abilities and charges, shields, worn hediffs, implant efficiency, mech bandwidth cost, and drug and food effects. Shown in the details, in compare, as a list marker and as sortable columns; search them with "+" (+bandwidth).
 [*]Detail panel: ingredients you have vs. need, armor for every material, and a side-by-side compare for up to 3 recipes with "Differences". Pick a material and the stats, value and "can make" follow it. Click an ingredient to open its info, find it on the map or make it at another bench.
 [*][b]Can make N[/b]: batches your stored resources allow, the limiting ingredient, and a "Max" button.
-[*]Bill options before adding: do X times / until you have X / forever, quantity presets (1x, 5x, 25x, 50x, in whole batches for "until X"), Ctrl x10 and Shift x100 (your game keys), several bills at once, material.
+[*]Bill options before adding: do X times / until you have X / forever, quantity presets (1x, 5x, 25x, 50x, in whole batches for "until X"), Ctrl x10 and Shift x100 (your game keys), several bills at once, one or several materials (right click).
 [*]Locked or removed recipes never show up.
 [/list]
 
 [h2]Bills and benches[/h2]
 [list]
 [*]Compact bill tab: queue, recipe list and details in the vanilla tab, with its own paste button and close button.
-[*]Bill queue as cards: drag to reorder, pause, copy, duplicate, change material. Click a card to see its recipe. "Until X" shows how many you already have, and its +/- moves by whole batches.
+[*]Bill queue as cards: drag to reorder, pause, copy, duplicate, change materials (right click: several). Click a card to see its recipe. "Until X" shows how many you already have, and its +/- moves by whole batches.
 [*][b]Copy queue[/b]: copy a whole bench queue and paste it on another bench. Batch actions: pause or resume all, clear finished, clear the queue.
 [*]Queue templates, saved across all your saves.
 [*][b]Link bench[/b]: two or more benches of the same type share one queue.
@@ -53,10 +53,15 @@
 [b]Requires:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
 [b]Load order:[/b] after Harmony and the mods above (sorted automatically).
 [b]Versions:[/b] RimWorld 1.6 and 1.7
-[b]Mod version:[/b] 1.3.1 (2026-11-15), see the changelog below.
+[b]Mod version:[/b] 1.4.0 (2026-11-15), see the changelog below.
 [b]Languages:[/b] English, Portuguese (Brazil)
 
 [h2]Changelog[/h2]
+[b]1.4.0[/b] (2026-11-15)
+[list]
+[*]New: several materials per bill without the vanilla dialog. Right click the material button (details or queue card) for a checklist with stock and All / None / Default; the menu also has "Several materials...".
+[*]Ctrl+click in the details' materials list adds or removes one. "Can make" counts all allowed materials.
+[/list]
 [b]1.3.1[/b] (2026-11-15)
 [list]
 [*]Fixed: operations (e.g. peg leg) added from a colonist's Operations tab opened the recipe window and made a bill without a body part: the doctor used up the ingredients but no surgery happened.
@@ -75,26 +80,16 @@
 [/list]
 [b]1.2.1[/b] (2026-11-12)
 [list]
-[*]Compact tab has its own paste button next to Actions and a header with a close button, no longer overlapping.
-[*]Locked or removed recipes never show up; clicking such a bill just shows a message.
-[*]Bonus columns now follow the current search and filters.
-[*]Compare panel names are no longer cut short; items without armor no longer show zero armor rows.
+[*]Compact tab: own paste button and close header; locked recipes hidden; bonus columns follow the search; compare names no longer cut.
 [/list]
 [b]1.2.0[/b] (2026-11-11)
 [list]
-[*]New Bonuses and effects: stats when equipped (e.g. mechanitor bandwidth), abilities, shields, implants, mech and drug effects.
-[*]Bonuses appear in details, compare, a list marker and sortable columns; search them with + (e.g. +bandwidth).
-[*]Presets now set the value on first click and add it on repeat clicks; +/- moves one unit.
-[*]Fixed Ctrl/Shift tooltips that had x10 and x100 swapped; they now show your own game keys.
-[*]Queue card +/- moves by whole batches in Until X; minus no longer revives a finished bill.
-[*]Clicking a queue card now opens its recipe more reliably; Until X can no longer go below one batch.
+[*]New Bonuses and effects (equipped stats, abilities, shields, implants, mech and drug effects) in details, compare, list and columns; search with +.
+[*]Presets set then add; +/- moves one unit; Ctrl/Shift tooltips fixed; queue card +/- by whole batches.
 [/list]
 [b]1.1.0[/b] (2026-11-10)
 [list]
-[*]New Copy queue in the queue Actions menu: copy a whole bench queue and paste it on another bench.
-[*]Quantity presets are now multiples (1x, 5x, 25x, 50x) of one repeat, or of the recipe step for Until X.
-[*]Switching between Do X times and Until X now resets the amount instead of carrying it over.
-[*]Fixed mod settings disappearing after toggling the resource list or compact tab.
+[*]New Copy queue; presets as multiples (1x, 5x, 25x, 50x); mode switch resets the amount; fixed disappearing mod settings.
 [/list]
 [b]1.0.0[/b] (2026-11-07)
 [list]

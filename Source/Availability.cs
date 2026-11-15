@@ -151,32 +151,42 @@ namespace BillOrganizer
         /// that take that material count only it plus their non-stuff options. Returns -1 when nothing is known; the limiting
         /// material/line name goes to <paramref name="limit"/>. Shared pools are not split here (an upper bound, like the tooltip).
         /// </summary>
-        public int BatchesWith(RecipeEntry e, ThingDef stuff, out string limit)
+        public int BatchesWith(RecipeEntry e, ThingDef stuff, out string limit) => BatchesWith(e, new List<ThingDef> { stuff }, out limit);
+
+        /// <summary>
+        /// Batches the stock pays when the bill may use only <paramref name="stuffs"/> (the ingredient that holds them counts only those;
+        /// a made-from-stuff product still uses one material per craft, so the best one). Empty = no material allowed: 0.
+        /// </summary>
+        public int BatchesWith(RecipeEntry e, List<ThingDef> stuffs, out string limit)
         {
             limit = null;
+            if (stuffs == null) { limit = null; return e.canMake; }
+            if (stuffs.Count == 0) { limit = "BO_MatNone".Translate(); return 0; }
             int n = int.MaxValue;
             foreach (IngInfo i in e.ings)
             {
                 if (i.needBase <= 0f) continue;
-                bool restricted = i.defs.Contains(stuff);
+                bool restricted = i.defs.Any(stuffs.Contains);
                 float sum = 0f, best = 0f;
+                int perMat = 0; // made-from-stuff with several picked: each craft uses ONE material, but each may use a different one
                 bool known = false;
                 foreach (ThingDef d in i.defs)
                 {
-                    if (restricted && d.IsStuff && d != stuff) continue;
+                    if (restricted && d.IsStuff && !stuffs.Contains(d)) continue;
                     int c = Count(d);
                     if (c < 0) continue;
                     known = true;
                     float v = c * Mathf.Max(e.recipe.IngredientValueGetter.ValuePerUnitOf(d), 0f);
                     sum += v;
                     if (v > best) best = v;
+                    perMat += Mathf.FloorToInt((v + 0.0001f) / i.needBase);
                 }
                 if (!known) continue;
-                int b = Mathf.FloorToInt(((i.single ? best : sum) + 0.0001f) / i.needBase);
+                int b = i.single && restricted && stuffs.Count > 1 ? perMat : Mathf.FloorToInt(((i.single ? best : sum) + 0.0001f) / i.needBase);
                 if (b < n)
                 {
                     n = b;
-                    limit = restricted ? stuff.LabelCap.ToString() : i.defs.Count == 1 ? i.defs[0].LabelCap.ToString() : i.ing.filter.Summary.CapitalizeFirst();
+                    limit = restricted ? Mats.Label(stuffs) : i.defs.Count == 1 ? i.defs[0].LabelCap.ToString() : i.ing.filter.Summary.CapitalizeFirst();
                 }
             }
             return n == int.MaxValue ? -1 : n;

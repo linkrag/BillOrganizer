@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -151,7 +151,7 @@ namespace BillOrganizer
 
         float DrawOptions(RecipeEntry e, float w, float y)
         {
-            if (stuffFor != e) { stuffFor = e; opts.stuff = null; ApplyBatchTarget(e); qtyMark = MarkFor(memo.cfgQty, QtyUnit(e, memo.cfgMode)); }
+            if (stuffFor != e) { stuffFor = e; opts.stuffs = null; ApplyBatchTarget(e); qtyMark = MarkFor(memo.cfgQty, QtyUnit(e, memo.cfgMode)); }
             y = SectionHeader(w, y, "BO_SecBillOptions".Translate());
             string[] modes = { "BO_ModeDefault", "BO_ModeCount", "BO_ModeTarget", "BO_ModeForever" };
             float x = 0f;
@@ -200,9 +200,9 @@ namespace BillOrganizer
                     px += pw + 2f;
                 }
                 int cm = e.canMake, mi = e.makeItems;
-                if (stuffFor == e && opts.stuff != null && avail != null)
+                if (stuffFor == e && opts.stuffs != null && avail != null)
                 {
-                    int ws = avail.BatchesWith(e, opts.stuff, out string _);
+                    int ws = avail.BatchesWith(e, opts.stuffs, out string _);
                     if (ws >= 0) { cm = ws; mi = (int)Mathf.Min((long)ws * e.ItemsPerBatch, int.MaxValue); }
                 }
                 if (cm > 0 && px + 44f <= w)
@@ -230,8 +230,13 @@ namespace BillOrganizer
             {
                 Ui.Text_(new Rect(0f, y, 80f, 24f), "BO_Material".Translate(), Ui.Dim);
                 var btn = new Rect(84f, y, w - 84f, 24f);
-                string cur = opts.stuff != null ? opts.stuff.LabelCap.ToString() : "BO_MatAny".Translate().ToString();
-                if (Ui.Chip(btn, cur.Truncate(btn.width - 30f), opts.stuff != null, "BO_MaterialTip".Translate())) OpenMaterialMenu(e, stuffs);
+                string cur = Mats.Label(opts.stuffs);
+                string tip = "BO_MaterialTip".Translate();
+                if (opts.stuffs != null && opts.stuffs.Count > 2) tip = string.Join(", ", opts.stuffs.Select(s => s.LabelCap.ToString())) + "\n\n" + tip;
+                // right click first: the chip's button answers every mouse button
+                if (Mats.RightClicked(btn)) OpenMultiPicker(e, stuffs);
+                else if (Ui.Chip(btn, cur.Truncate(btn.width - 30f), opts.stuffs != null, tip)) OpenMaterialMenu(e, stuffs);
+                if (opts.stuffs != null && opts.stuffs.Count == 0) { GUI.color = Ui.Bad; Widgets.DrawBox(btn, 1); GUI.color = Color.white; } // "none": red outline + label
                 Ui.Glyph(new Rect(btn.xMax - 18f, btn.y + 6f, 12f, 12f), Tex.ArrowD, Ui.Dim); // it opens a menu
                 y += 28f;
             }
@@ -240,14 +245,26 @@ namespace BillOrganizer
 
         void OpenMaterialMenu(RecipeEntry e, List<ThingDef> stuffs)
         {
-            var list = new List<FloatMenuOption> { new FloatMenuOption("BO_MatAny".Translate(), () => opts.stuff = null) };
+            var list = new List<FloatMenuOption> { new FloatMenuOption("BO_MatAny".Translate(), () => { stuffFor = e; opts.stuffs = null; }) };
             foreach (ThingDef s in stuffs.OrderByDescending(d => avail.CountOf(d)).ThenBy(d => d.label))
             {
                 ThingDef pick = s;
                 int have = avail.CountOf(s);
-                list.Add(new FloatMenuOption(s.LabelCap + (have >= 0 ? " (" + have + ")" : ""), () => opts.stuff = pick));
+                list.Add(new FloatMenuOption(s.LabelCap + (have >= 0 ? " (" + have + ")" : ""), () => { stuffFor = e; opts.stuffs = new List<ThingDef> { pick }; }));
             }
+            list.Add(new FloatMenuOption("BO_MatMulti".Translate(), () => OpenMultiPicker(e, stuffs)));
             Find.WindowStack.Add(new FloatMenu(list));
+        }
+
+        /// <summary>Checkbox popup for several materials; every click updates the bill options at once (null = any, see Mats.Normalize).</summary>
+        void OpenMultiPicker(RecipeEntry e, List<ThingDef> stuffs)
+        {
+            List<ThingDef> current = stuffFor == e ? opts.stuffs : null;
+            Window_MaterialPicker.Open(e, stuffs, current, stuffs, d => avail != null ? avail.CountOf(d) : -1, set =>
+            {
+                stuffFor = e;
+                opts.stuffs = Mats.Normalize(set, stuffs);
+            });
         }
 
         // ------------------------------------------------------------ selected recipe
@@ -292,12 +309,12 @@ namespace BillOrganizer
             y = DrawOptions(e, w, y);
 
             // warnings
-            ThingDef pickedStuff = stuffFor == e ? opts.stuff : null;
+            List<ThingDef> pickedStuffs = stuffFor == e ? opts.stuffs : null;
             string stuffLimit = null;
-            int withStuff = pickedStuff != null && avail != null ? avail.BatchesWith(e, pickedStuff, out stuffLimit) : -1;
+            int withStuff = pickedStuffs != null && avail != null ? avail.BatchesWith(e, pickedStuffs, out stuffLimit) : -1;
             if (withStuff >= 0)
             {
-                // a material is picked: count only that material (the bill will allow nothing else)
+                // materials are picked: count only those (the bill will allow nothing else)
                 var mk = new Rect(0f, y, w, 20f);
                 int items = (int)Mathf.Min((long)withStuff * e.ItemsPerBatch, int.MaxValue);
                 string lim = stuffLimit != null ? "BO_CanMakeBy".Translate(stuffLimit).ToString() : "";
@@ -305,7 +322,7 @@ namespace BillOrganizer
                     ? "BO_CanMake".Translate(Ui.Thousands(withStuff), Ui.Thousands(items)).ToString()
                     : "BO_CanMakeOne".Translate(Ui.Thousands(withStuff)).ToString();
                 Ui.TextFit(mk, mainText + lim, withStuff > 0 ? Ui.Good : Ui.Bad);
-                TooltipHandler.TipRegion(mk, "BO_CanMakeStuffTip".Translate(pickedStuff.LabelCap, Mathf.Max(avail.CountOf(pickedStuff), 0)));
+                TooltipHandler.TipRegion(mk, "BO_CanMakeStuffTip".Translate(Mats.Label(pickedStuffs), pickedStuffs.Sum(d => Mathf.Max(avail.CountOf(d), 0))));
                 y += 22f;
             }
             else if (e.canMake >= 0)
@@ -368,9 +385,10 @@ namespace BillOrganizer
         /// <summary>The material row of the material picked in the bill options (apparel), or null for "any".</summary>
         MaterialRow PickedRow(RecipeEntry e)
         {
-            if (stuffFor != e || opts.stuff == null || e.kind != Kind.Apparel) return null;
+            // only with exactly one material: with several the panel keeps the min-max range of "any"
+            if (stuffFor != e || opts.stuffs == null || opts.stuffs.Count != 1 || e.kind != Kind.Apparel) return null;
             e.EnsureMaterials();
-            return e.materials?.FirstOrDefault(m => m.stuff == opts.stuff);
+            return e.materials?.FirstOrDefault(m => m.stuff == opts.stuffs[0]);
         }
 
         static float RowValue(MaterialRow m, string key) => key == "sharp" ? m.sharp : key == "blunt" ? m.blunt : key == "heat" ? m.heat : key == "cold" ? m.cold : float.NaN;
@@ -468,9 +486,9 @@ namespace BillOrganizer
             foreach (StatInfo s in rows)
             {
                 float v = s.get(e);
-                if (s.key == "value" && stuffFor == e && opts.stuff != null && e.product != null && e.product.MadeFromStuff)
+                if (s.key == "value" && stuffFor == e && opts.stuffs != null && opts.stuffs.Count == 1 && e.product != null && e.product.MadeFromStuff)
                 {
-                    float mv = e.product.GetStatValueAbstract(StatDefOf.MarketValue, opts.stuff);
+                    float mv = e.product.GetStatValueAbstract(StatDefOf.MarketValue, opts.stuffs[0]);
                     if (mv > 0f) v = mv;
                 }
                 string text = s.key == "value" ? StatDefOf.MarketValue.ValueToString(v, ToStringNumberSense.Absolute) : s.fmt(v); // the game's own money format
@@ -528,7 +546,7 @@ namespace BillOrganizer
                 int have = avail.CountOf(m.stuff);
                 bool inStock = have >= need && have >= 0;
                 bool best = inStock && !marked;
-                bool isPicked = stuffFor == e && opts.stuff == m.stuff;
+                bool isPicked = stuffFor == e && opts.stuffs != null && opts.stuffs.Contains(m.stuff);
                 if (shownRows >= 7 && !best && !isPicked) continue;
                 if (best) marked = true;
                 var row = new Rect(0f, y, w, 22f);
@@ -545,9 +563,17 @@ namespace BillOrganizer
                     StatTable.Heat.Label + ": " + StatTable.Heat.fmt(m.heat) + "   " + StatTable.Cold.Label + ": " + StatTable.Cold.fmt(m.cold) + "\n\n" + "BO_MatRowClickTip".Translate());
                 if (Widgets.ButtonInvisible(row))
                 {
-                    // click = use this material for the bill (again = back to any)
+                    // click = only this material (again = back to any); Ctrl+click = add it to / take it out of the picked materials
+                    List<ThingDef> cands = e.AllowedStuffs();
+                    var set = new HashSet<ThingDef>(stuffFor == e && opts.stuffs != null ? opts.stuffs : Enumerable.Empty<ThingDef>());
+                    if (Event.current.control)
+                    {
+                        if (isPicked) set.Remove(m.stuff); else set.Add(m.stuff);
+                        // taking out the last one goes back to any, never to "none" by accident (the popup has "None")
+                        opts.stuffs = set.Count == 0 ? null : Mats.Normalize(set, cands);
+                    }
+                    else opts.stuffs = isPicked && set.Count == 1 ? null : Mats.Normalize(new HashSet<ThingDef> { m.stuff }, cands);
                     stuffFor = e;
-                    opts.stuff = isPicked ? null : m.stuff;
                     SoundDefOf.Tick_Tiny.PlayOneShotOnCamera();
                 }
                 y += 22f;

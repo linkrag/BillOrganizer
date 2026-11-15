@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -146,8 +146,10 @@ namespace BillOrganizer
             }
             if (m.allowed.Count > 12) tip.Append("\n...");
             if (clickable) tip.Append("\n\n").Append("BO_MatClickTip".Translate());
-            TooltipHandler.TipRegion(r, tip.ToString());
-            if (clickable && Widgets.ButtonInvisible(r)) OpenMaterialMenu(b, m, map);
+            if (!Ui.PopupOpen) TooltipHandler.TipRegion(r, tip.ToString());
+            // right click first: Widgets.ButtonInvisible answers every mouse button
+            if (clickable && Mats.RightClicked(r)) OpenMultiPicker(b, m, map);
+            else if (clickable && Widgets.ButtonInvisible(r)) OpenMaterialMenu(b, m, map);
             return r;
         }
 
@@ -173,7 +175,26 @@ namespace BillOrganizer
                     cacheTime = -999f;
                 }));
             }
+            list.Add(new FloatMenuOption("BO_MatMulti".Translate(), () => OpenMultiPicker(b, m, map)));
             Find.WindowStack.Add(new FloatMenu(list));
+        }
+
+        /// <summary>
+        /// Checkbox popup for several materials of a bill already in the queue. Every click goes straight to the bill's filter (only the
+        /// materials of the product; fixed and non-material ingredients are left as they are). "Default" = the recipe's default filter.
+        /// </summary>
+        public static void OpenMultiPicker(Bill b, MatInfo m, Map map)
+        {
+            if (b?.ingredientFilter == null || m == null || !m.CanPick) return;
+            ThingFilter defF = b.recipe.defaultIngredientFilter;
+            List<ThingDef> cands = m.stuffs.ToList();
+            Window_MaterialPicker.Open(b, cands, cands.Where(m.allowed.Contains), cands.Where(d => defF == null || defF.Allows(d)),
+                d => Stock(map, d), set =>
+                {
+                    if (b.ingredientFilter == null) return;
+                    foreach (ThingDef s in cands) b.ingredientFilter.SetAllow(s, set.Contains(s));
+                    cacheTime = -999f;
+                });
         }
 
         /// <summary>The vanilla settings dialog (filters, quality, hit points, radius, zone, pawn...).</summary>

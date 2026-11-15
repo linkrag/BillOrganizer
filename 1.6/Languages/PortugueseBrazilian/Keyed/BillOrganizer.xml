@@ -148,7 +148,7 @@
 	<BO_TimesTip>Quantas cópias desta tarefa adicionar de uma vez (até o espaço livre da lista).</BO_TimesTip>
 	<BO_Material>Material</BO_Material>
 	<BO_MatAny>Qualquer (padrão)</BO_MatAny>
-	<BO_MaterialTip>Restringe a tarefa a um material. O número no menu é o estoque.</BO_MaterialTip>
+	<BO_MaterialTip>Clique esquerdo: restringe a tarefa a um material. Clique direito: escolhe vários materiais. O número no menu é o estoque.</BO_MaterialTip>
 	<BO_MatSortTip>Ordena os materiais por este atributo.</BO_MatSortTip>
 	<BO_IngClickTip>Clique: informação, achar no mapa, enfileirar em outra bancada.</BO_IngClickTip>
 	<BO_IngInfo>Ficha de informação</BO_IngInfo>
@@ -178,7 +178,12 @@
 	<BO_MatNone>Nenhum material liberado</BO_MatNone>
 	<BO_MatSome>{0} de {1} liberados</BO_MatSome>
 	<BO_MatTipHead>Materiais liberados</BO_MatTipHead>
-	<BO_MatClickTip>Clique para trocar o material desta tarefa.</BO_MatClickTip>
+	<BO_MatClickTip>Clique: um material para esta tarefa. Clique direito: vários materiais.</BO_MatClickTip>
+	<BO_MatMulti>Vários materiais...</BO_MatMulti>
+	<BO_MatPlus>{0} + {1}</BO_MatPlus>
+	<BO_MatAllBtn>Todos</BO_MatAllBtn>
+	<BO_MatNoneBtn>Nenhum</BO_MatNoneBtn>
+	<BO_MatDefaultBtn>Padrão</BO_MatDefaultBtn>
 	<BO_QMoveUp>Subir (Shift: para o topo). Também dá para arrastar o cartão.</BO_QMoveUp>
 	<BO_QMoveDown>Descer (Shift: para o fim). Também dá para arrastar o cartão.</BO_QMoveDown>
 	<BO_QDelete>Apagar</BO_QDelete>
@@ -319,7 +324,7 @@
 	<BO_TsArmor>Armaduras</BO_TsArmor>
 	<BO_TsOuter>Agasalhos</BO_TsOuter>
 	<BO_TsClothes>Roupas</BO_TsClothes>
-	<BO_MatRowClickTip>Clique: faz a tarefa com este material (de novo: qualquer material).</BO_MatRowClickTip>
+	<BO_MatRowClickTip>Clique: faz a tarefa só com este material (de novo: qualquer material). Ctrl+clique: soma ou tira este material.</BO_MatRowClickTip>
 	<BO_StepTip>-/+ {0} por clique.</BO_StepTip>
 	<BO_StepKeys>{0}+clique x10, {1}+clique x100.</BO_StepKeys>
 	<!-- bonuses and effects (Bonus.cs) -->

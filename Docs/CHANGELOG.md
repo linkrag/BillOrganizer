@@ -2,6 +2,12 @@
 
 Versioning: SemVer. 1.0.0 = first Steam Workshop publication (2026-11-07). MINOR = new feature, PATCH = fixes/tweaks. Before each Workshop upload, bump `<modVersion>` in `About/About.xml`, this file and the Changelog section of `Docs/WORKSHOP_DESCRIPTION.txt` together (player-facing text, English).
 
+## 1.4.0 (2026-11-15)
+- New: allow several materials in a bill without opening the vanilla dialog. Right click the material button (recipe details or a queue card) for a checklist with your stock, plus All / None / Default.
+- The material menu has a new "Several materials..." entry that opens the same checklist; left click still picks one material.
+- In the materials list of the details, Ctrl+click adds or removes a material.
+- "Can make" counts every allowed material, and new bills get a name like "(Steel, Plasteel)".
+
 ## 1.3.1 (2026-11-15)
 - Fixed: operations (e.g. peg leg) added from a colonist's Operations tab opened the recipe window and made a bill without a body part: the doctor used up the ingredients but no surgery happened.
 - Operations now always use the vanilla menu, where you pick the body part (left/right leg...). Colonists, animals and mechs.

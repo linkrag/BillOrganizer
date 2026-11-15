@@ -235,9 +235,12 @@ namespace BillOrganizer
             if (active) Widgets.DrawBox(r, 1);
             Text_(r, label, active ? Color.white : new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleCenter);
             // no tooltip while a menu is open: the chip that opened it is still under the mouse and its tip would cover the first menu items
-            if (tip != null && Find.WindowStack.WindowOfType<FloatMenu>() == null) TooltipHandler.TipRegion(r, tip);
+            if (tip != null && !PopupOpen) TooltipHandler.TipRegion(r, tip);
             return Widgets.ButtonInvisible(r);
         }
+
+        /// <summary>A menu or the material popup is open: the tips of the controls under the mouse would cover it.</summary>
+        public static bool PopupOpen => Find.WindowStack.WindowOfType<FloatMenu>() != null || Find.WindowStack.WindowOfType<Window_MaterialPicker>() != null;
 
         public static float ChipWidth(string label) => Mathf.Max(Verse.Text.CalcSize(label).x + 18f, 40f);
 
