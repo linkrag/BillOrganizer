@@ -8,10 +8,10 @@ using Verse.Sound;
 
 namespace BillOrganizer
 {
-    /// <summary>Several-material choice shared by the recipe detail and the queue card: labels, normalisation, right-click helper.</summary>
+    /// <summary>Material / ingredient choice shared by the recipe detail and the queue card: labels, normalisation, right-click helper.</summary>
     public static class Mats
     {
-        /// <summary>"Any", "None", "Steel", "Steel, Plasteel" or "Steel + 2". <paramref name="picked"/> null = any material.</summary>
+        /// <summary>"Any", "None", "Steel", "Steel, Plasteel" or "Steel + 2". <paramref name="picked"/> null = any.</summary>
         public static string Label(List<ThingDef> picked)
         {
             if (picked == null) return "BO_MatAny".Translate();
@@ -33,7 +33,7 @@ namespace BillOrganizer
 
         /// <summary>
         /// True on a right press over <paramref name="r"/>, and the event is used. Call it BEFORE the chip's own button: Widgets.ButtonInvisible
-        /// (GUI.Button) answers every mouse button, so without this a right click would also open the one-material menu.
+        /// (GUI.Button) answers every mouse button, so without this a right click would also run the left-click action.
         /// </summary>
         public static bool RightClicked(Rect r)
         {
@@ -45,48 +45,80 @@ namespace BillOrganizer
     }
 
     /// <summary>
-    /// Small popup with one checkbox per material (stock on the right) and All / None / Default. Every click applies at once through
-    /// <c>onChange</c>, so the chip and the "can make" line follow live; a click outside closes it (FloatMenu layer, above our windows
-    /// and the vanilla bill dialog).
+    /// Compact popup for the materials (or ingredients) of a bill, in two modes:
+    /// - single (left click): "Any (default)" on top, one row per choice with icon and stock; a click picks it and closes.
+    ///   "Several..." in the footer switches to the multi mode in place;
+    /// - multi (right click, or "Several..."): one checkbox per choice and All / None / Default; every click applies at once.
+    /// Long lists (meals, drugs: 100+ ingredients) get a search box and category headers (a header click toggles its group).
+    /// A click outside closes it (FloatMenu layer, above our windows and the vanilla bill dialog).
     /// </summary>
     public class Window_MaterialPicker : Window
     {
-        const float RowH = 24f, Wd = 290f, FootH = 30f, HeadH = 24f;
-        const int MaxRows = 12;
+        const float RowH = 24f, Wd = 300f, FootH = 30f, HeadH = 24f, SearchH = 28f;
+        const int MaxRows = 14, SearchFrom = 12;
 
+        readonly string title;
         readonly List<ThingDef> candidates;
-        readonly HashSet<ThingDef> set;
-        readonly HashSet<ThingDef> defaults;
+        readonly HashSet<ThingDef> set, defaults;
         readonly Func<ThingDef, int> stock;
         readonly Action<HashSet<ThingDef>> onChange;
         readonly object target;
+        readonly bool grouped, searchable;
+        /// <summary>Ingredient lines of the recipe (each = the choices it takes), when there are 2+: a single pick narrows only its line.</summary>
+        readonly List<HashSet<ThingDef>> lines;
+        readonly Dictionary<ThingDef, string> groupOf = new Dictionary<ThingDef, string>();
+        bool multi;
+        string search = "";
+        bool focusSearch = true;
         Vector2 scroll;
 
-        // the click outside that closes the popup reaches the chip in the same event: a right click on the same chip only closes it
+        // the click outside that closes the popup reaches the chip in the same event: a click on the same chip only closes it
         static object lastClosedTarget;
         static int lastClosedFrame = -10;
+        static float lastClosedTime = -10f;
+
+        int RowCount
+        {
+            get
+            {
+                int groups = grouped ? candidates.Select(d => groupOf[d]).Distinct().Count() : 0;
+                return candidates.Count + groups + 1; // +1: "Any (default)" of the single mode
+            }
+        }
 
         public override Vector2 InitialSize =>
-            new Vector2(Wd, HeadH + Mathf.Min(candidates.Count, MaxRows) * RowH + 6f + FootH + Margin * 2f);
+            new Vector2(Wd, HeadH + (searchable ? SearchH : 0f) + Mathf.Min(RowCount, MaxRows) * RowH + 6f + FootH + Margin * 2f);
 
         protected override float Margin => 10f;
 
-        Window_MaterialPicker(List<ThingDef> candidates, IEnumerable<ThingDef> picked, IEnumerable<ThingDef> defaults,
-            Func<ThingDef, int> stock, Action<HashSet<ThingDef>> onChange, object target)
+        Window_MaterialPicker(string title, List<ThingDef> candidates, IEnumerable<ThingDef> picked, IEnumerable<ThingDef> defaults,
+            Func<ThingDef, int> stock, Action<HashSet<ThingDef>> onChange, object target, bool multi, List<HashSet<ThingDef>> lines)
         {
+            this.lines = lines != null && lines.Count > 1 ? lines : null;
+            this.title = title;
             this.stock = stock ?? (_ => -1);
-            this.candidates = candidates.OrderByDescending(d => this.stock(d)).ThenBy(d => d.label).ToList();
+            foreach (ThingDef d in candidates) groupOf[d] = d.FirstThingCategory?.LabelCap.ToString() ?? "";
+            searchable = candidates.Count > SearchFrom;
+            grouped = searchable && groupOf.Values.Distinct().Count() > 1;
+            // groups by total stock (what you have first), inside a group by stock then name
+            Dictionary<string, int> groupStock = grouped
+                ? candidates.GroupBy(d => groupOf[d]).ToDictionary(g => g.Key, g => g.Sum(d => Mathf.Max(this.stock(d), 0)))
+                : null;
+            this.candidates = candidates
+                .OrderByDescending(d => grouped ? groupStock[groupOf[d]] : 0).ThenBy(d => grouped ? groupOf[d] : "")
+                .ThenByDescending(d => this.stock(d)).ThenBy(d => d.label).ToList();
             set = new HashSet<ThingDef>(picked ?? candidates);
             this.defaults = new HashSet<ThingDef>(defaults ?? candidates);
             this.onChange = onChange;
             this.target = target;
+            this.multi = multi;
             layer = WindowLayer.Super;
             closeOnClickedOutside = true;
             closeOnCancel = true;
             doCloseX = false;
             doCloseButton = false;
             absorbInputAroundWindow = false;
-            preventCameraMotion = false;
+            preventCameraMotion = true; // the search box takes letters: WASD must not pan the map behind it (the bill tab does not block it)
             forcePause = false;
             onlyOneOfTypeAllowed = true;
             drawShadow = true;
@@ -94,14 +126,23 @@ namespace BillOrganizer
         }
 
         /// <summary>
-        /// Opens the popup next to the mouse. <paramref name="picked"/> null = every candidate. Does nothing when this same chip's popup was
-        /// just closed by this very click (right click on the chip again = close).
+        /// Opens the popup next to the mouse. <paramref name="picked"/> null = every candidate; <paramref name="defaults"/> = what "Any
+        /// (default)" / "Default" restore. <paramref name="lines"/>: the recipe's ingredient lines (null for materials), so a single pick of
+        /// rice in a fine meal keeps the meat line. Does nothing when this same chip's popup was just closed by this very click (click again =
+        /// close): the click outside closes it on MouseDown, the right click reopens on that same MouseDown and the left click (GUI.Button) on
+        /// the MouseUp a few frames later.
         /// </summary>
-        public static void Open(object target, List<ThingDef> candidates, IEnumerable<ThingDef> picked, IEnumerable<ThingDef> defaults,
-            Func<ThingDef, int> stock, Action<HashSet<ThingDef>> onChange)
+        public static void Open(object target, string title, List<ThingDef> candidates, IEnumerable<ThingDef> picked, IEnumerable<ThingDef> defaults,
+            Func<ThingDef, int> stock, Action<HashSet<ThingDef>> onChange, bool multi, List<HashSet<ThingDef>> lines = null)
         {
             if (candidates == null || candidates.Count == 0) return;
-            if (target != null && Equals(lastClosedTarget, target) && Time.frameCount - lastClosedFrame <= 1) return;
+            if (target != null && Equals(lastClosedTarget, target)
+                && (Time.frameCount - lastClosedFrame <= 1
+                    || (Event.current != null && Event.current.type == EventType.MouseUp && Time.realtimeSinceStartup - lastClosedTime < 0.6f)))
+            {
+                lastClosedTarget = null; // only this one click
+                return;
+            }
             Window_MaterialPicker open = Find.WindowStack.WindowOfType<Window_MaterialPicker>();
             if (open != null)
             {
@@ -109,7 +150,7 @@ namespace BillOrganizer
                 open.Close(false);
                 if (same) return;
             }
-            Find.WindowStack.Add(new Window_MaterialPicker(candidates, picked, defaults, stock, onChange, target));
+            Find.WindowStack.Add(new Window_MaterialPicker(title, candidates, picked, defaults, stock, onChange, target, multi, lines));
         }
 
         protected override void SetInitialSizeAndPosition()
@@ -126,49 +167,166 @@ namespace BillOrganizer
             base.PostClose();
             lastClosedTarget = target;
             lastClosedFrame = Time.frameCount;
+            lastClosedTime = Time.realtimeSinceStartup;
+        }
+
+        bool IsDefaultSet => candidates.All(c => set.Contains(c) == defaults.Contains(c));
+
+        List<ThingDef> Visible()
+        {
+            if (search.NullOrEmpty()) return candidates;
+            string q = search.Trim().ToLowerInvariant();
+            return candidates.Where(d => d.label.ToLowerInvariant().Contains(q) || groupOf[d].ToLowerInvariant().Contains(q)).ToList();
         }
 
         public override void DoWindowContents(Rect inRect)
         {
             Verse.Text.Font = GameFont.Small;
             int picked = candidates.Count(set.Contains);
-            Ui.Text_(new Rect(0f, 0f, inRect.width, HeadH - 2f),
-                "BO_MatTipHead".Translate() + " (" + picked + "/" + candidates.Count + ")", picked == 0 ? Ui.Bad : Ui.Dim);
+            string head = multi ? title + " (" + picked + "/" + candidates.Count + ")" : title;
+            Ui.Text_(new Rect(0f, 0f, inRect.width, HeadH - 2f), head, multi && picked == 0 ? Ui.Bad : Ui.Dim);
+            float y = HeadH;
 
-            var outR = new Rect(0f, HeadH, inRect.width, inRect.height - HeadH - FootH - 6f);
-            var view = new Rect(0f, 0f, outR.width - (candidates.Count > MaxRows ? 16f : 0f), candidates.Count * RowH);
-            Widgets.BeginScrollView(outR, ref scroll, view);
-            for (int i = 0; i < candidates.Count; i++)
+            if (searchable)
             {
-                ThingDef d = candidates[i];
+                GUI.SetNextControlName("BO_MatSearch");
+                search = Widgets.TextField(new Rect(0f, y, inRect.width, SearchH - 4f), search);
+                if (search.NullOrEmpty()) Ui.Text_(new Rect(6f, y, inRect.width - 12f, SearchH - 4f), "BO_MatSearchHint".Translate(), Ui.Faint);
+                if (focusSearch && Event.current.type == EventType.Repaint) { GUI.FocusControl("BO_MatSearch"); focusSearch = false; }
+                y += SearchH;
+            }
+
+            List<ThingDef> vis = Visible();
+            var rows = new List<object>(); // string = group header, ThingDef = choice, null = "Any (default)"
+            if (!multi && search.NullOrEmpty()) rows.Add(null);
+            string last = null;
+            foreach (ThingDef d in vis)
+            {
+                if (grouped && groupOf[d] != last) { last = groupOf[d]; rows.Add(last); }
+                rows.Add(d);
+            }
+
+            var outR = new Rect(0f, y, inRect.width, inRect.height - y - FootH - 6f);
+            var view = new Rect(0f, 0f, outR.width - (rows.Count * RowH > outR.height ? 16f : 0f), rows.Count * RowH);
+            Widgets.BeginScrollView(outR, ref scroll, view);
+            for (int i = 0; i < rows.Count; i++)
+            {
                 var row = new Rect(0f, i * RowH, view.width, RowH);
-                bool on = set.Contains(d);
-                if (Mouse.IsOver(row)) Ui.Box(row, Ui.Hover);
-                Widgets.CheckboxDraw(row.x + 2f, row.y + 2f, on, false, 20f);
-                Widgets.ThingIcon(new Rect(row.x + 28f, row.y + 3f, 18f, 18f), d);
-                int have = stock(d);
-                string count = have >= 0 ? Ui.Thousands(have) : "";
-                Verse.Text.Font = GameFont.Small;
-                float cw = count.Length > 0 ? Verse.Text.CalcSize(count).x + 4f : 0f;
-                Ui.TextFit(new Rect(row.x + 52f, row.y, row.width - 52f - cw - 4f, RowH), d.LabelCap, on ? Color.white : Ui.Dim);
-                if (cw > 0f) Ui.Text_(new Rect(row.xMax - cw - 2f, row.y, cw, RowH), count, have > 0 ? Ui.Dim : Ui.Faint, TextAnchor.MiddleRight);
-                if (Widgets.ButtonInvisible(row))
-                {
-                    if (on) set.Remove(d); else set.Add(d);
-                    (on ? SoundDefOf.Checkbox_TurnedOff : SoundDefOf.Checkbox_TurnedOn).PlayOneShotOnCamera();
-                    Changed();
-                }
+                if (row.yMax < scroll.y || row.y > scroll.y + outR.height) continue; // only what is on screen
+                object o = rows[i];
+                if (o == null) DrawAnyRow(row);
+                else if (o is string g) DrawGroupRow(row, g, vis);
+                else DrawChoiceRow(row, (ThingDef)o);
             }
             Widgets.EndScrollView();
 
-            float bw = (inRect.width - 8f) / 3f, by = inRect.height - FootH + 2f;
-            if (Ui.Chip(new Rect(0f, by, bw, FootH - 4f), "BO_MatAllBtn".Translate(), picked == candidates.Count))
-            { set.Clear(); set.UnionWith(candidates); Changed(); }
-            if (Ui.Chip(new Rect(bw + 4f, by, bw, FootH - 4f), "BO_MatNoneBtn".Translate(), picked == 0))
-            { set.Clear(); Changed(); }
-            bool isDefault = candidates.All(c => set.Contains(c) == defaults.Contains(c));
-            if (Ui.Chip(new Rect((bw + 4f) * 2f, by, bw, FootH - 4f), "BO_MatDefaultBtn".Translate(), isDefault))
+            float by = inRect.height - FootH + 2f, bh = FootH - 4f;
+            if (!multi)
+            {
+                if (Ui.Chip(new Rect(0f, by, inRect.width, bh), "BO_MatMulti".Translate(), false)) { multi = true; SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(); }
+                return;
+            }
+            // All / None act on what the search shows; Default always on the whole list
+            float bw = (inRect.width - 8f) / 3f;
+            bool allVis = vis.All(set.Contains), noneVis = !vis.Any(set.Contains);
+            if (Ui.Chip(new Rect(0f, by, bw, bh), "BO_MatAllBtn".Translate(), allVis)) { set.UnionWith(vis); Changed(); }
+            if (Ui.Chip(new Rect(bw + 4f, by, bw, bh), "BO_MatNoneBtn".Translate(), noneVis)) { set.ExceptWith(vis); Changed(); }
+            if (Ui.Chip(new Rect((bw + 4f) * 2f, by, bw, bh), "BO_MatDefaultBtn".Translate(), IsDefaultSet))
             { set.Clear(); set.UnionWith(candidates.Where(defaults.Contains)); Changed(); }
+        }
+
+        void DrawAnyRow(Rect row)
+        {
+            bool cur = IsDefaultSet;
+            if (cur) Ui.Box(row, Ui.Selected); else if (Mouse.IsOver(row)) Ui.Box(row, Ui.Hover);
+            Ui.TextFit(new Rect(row.x + 6f, row.y, row.width - 12f, RowH), "BO_MatAny".Translate(), Color.white);
+            if (Widgets.ButtonInvisible(row))
+            {
+                set.Clear(); set.UnionWith(candidates.Where(defaults.Contains));
+                SoundDefOf.Tick_High.PlayOneShotOnCamera();
+                Changed();
+                Close();
+            }
+        }
+
+        void DrawGroupRow(Rect row, string g, List<ThingDef> vis)
+        {
+            List<ThingDef> members = vis.Where(d => groupOf[d] == g).ToList();
+            int on = members.Count(set.Contains);
+            if (multi && Mouse.IsOver(row)) Ui.Box(row, Ui.Hover);
+            float x = row.x + 2f;
+            if (multi)
+            {
+                // tri-state: full = all, empty = none, a partial group shows its count on the right
+                Widgets.CheckboxDraw(x, row.y + 2f, on == members.Count, false, 20f);
+                x += 26f;
+            }
+            string cnt = multi ? on + "/" + members.Count : members.Count.ToString();
+            Verse.Text.Font = GameFont.Small;
+            float cw = Verse.Text.CalcSize(cnt).x + 4f;
+            Ui.TextFit(new Rect(x, row.y, row.xMax - x - cw - 4f, RowH), (g.NullOrEmpty() ? "BO_MatOtherGroup".Translate().ToString() : g).ToUpperInvariant(), Ui.Accent);
+            Ui.Text_(new Rect(row.xMax - cw - 2f, row.y, cw, RowH), cnt, Ui.Faint, TextAnchor.MiddleRight);
+            if (multi && Widgets.ButtonInvisible(row))
+            {
+                if (on == members.Count) set.ExceptWith(members); else set.UnionWith(members);
+                SoundDefOf.Tick_Tiny.PlayOneShotOnCamera();
+                Changed();
+            }
+        }
+
+        void DrawChoiceRow(Rect row, ThingDef d)
+        {
+            bool on = set.Contains(d);
+            bool current = !multi && IsSolePick(d);
+            if (current) Ui.Box(row, Ui.Selected); else if (Mouse.IsOver(row)) Ui.Box(row, Ui.Hover);
+            float x = row.x + (grouped ? 10f : 2f);
+            if (multi) { Widgets.CheckboxDraw(x, row.y + 2f, on, false, 20f); x += 26f; }
+            Widgets.ThingIcon(new Rect(x, row.y + 3f, 18f, 18f), d);
+            x += 24f;
+            int have = stock(d);
+            string count = have >= 0 ? Ui.Thousands(have) : "";
+            Verse.Text.Font = GameFont.Small;
+            float cw = count.Length > 0 ? Verse.Text.CalcSize(count).x + 4f : 0f;
+            Ui.TextFit(new Rect(x, row.y, row.xMax - x - cw - 4f, RowH), d.LabelCap, !multi || on ? Color.white : Ui.Dim);
+            if (cw > 0f) Ui.Text_(new Rect(row.xMax - cw - 2f, row.y, cw, RowH), count, have > 0 ? Ui.Dim : Ui.Faint, TextAnchor.MiddleRight);
+            if (!Widgets.ButtonInvisible(row)) return;
+            if (multi)
+            {
+                if (on) set.Remove(d); else set.Add(d);
+                (on ? SoundDefOf.Checkbox_TurnedOff : SoundDefOf.Checkbox_TurnedOn).PlayOneShotOnCamera();
+                Changed();
+            }
+            else
+            {
+                PickOnly(d);
+                SoundDefOf.Tick_High.PlayOneShotOnCamera();
+                Changed();
+                Close();
+            }
+        }
+
+        /// <summary>Single pick: only <paramref name="d"/> in the line(s) that take it; the other ingredient lines keep what they allow.</summary>
+        void PickOnly(ThingDef d)
+        {
+            if (lines == null) { set.Clear(); set.Add(d); return; }
+            foreach (HashSet<ThingDef> line in lines)
+                if (line.Contains(d)) set.ExceptWith(line);
+            set.Add(d);
+        }
+
+        /// <summary>The row the single mode marks as current: <paramref name="d"/> is the only one allowed in its line(s), and not the default.</summary>
+        bool IsSolePick(ThingDef d)
+        {
+            if (!set.Contains(d) || IsDefaultSet) return false;
+            if (lines == null) return set.Count == 1;
+            bool inAny = false;
+            foreach (HashSet<ThingDef> line in lines)
+            {
+                if (!line.Contains(d)) continue;
+                inAny = true;
+                if (line.Count(set.Contains) != 1) return false;
+            }
+            return inAny;
         }
 
         void Changed()

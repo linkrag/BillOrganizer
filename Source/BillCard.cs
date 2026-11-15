@@ -16,7 +16,12 @@ namespace BillOrganizer
         public List<ThingDef> stuffs = new List<ThingDef>();
         public bool isDefault = true, none;
         public int candidates;
-        public bool CanPick => stuffs.Count > 1;
+        /// <summary>What the chip edits: the product's materials, or (meals, drugs...) every ingredient that offers a choice.</summary>
+        public List<ThingDef> choices = new List<ThingDef>();
+        public bool isStuff;
+        /// <summary>Ingredient lines (choices each takes): a single pick narrows only its own line (fine meal: meat + plants).</summary>
+        public List<HashSet<ThingDef>> lines = new List<HashSet<ThingDef>>();
+        public bool CanPick => choices.Count > 1;
     }
 
     /// <summary>
@@ -58,12 +63,19 @@ namespace BillOrganizer
                 // accepted and never looks at the bill's filter, so only the ingredients that offer a choice have "materials"
                 var cands = new List<ThingDef>();
                 var seen = new HashSet<ThingDef>();
+                HashSet<ThingDef> fixedOk = RecipeEntry.FixedLineDefs(r); // always accepted by the game: not a choice
                 if (r.ingredients != null)
                     foreach (IngredientCount ing in r.ingredients)
                     {
                         if (ing?.filter == null || ing.IsFixedIngredient) continue;
+                        var line = new HashSet<ThingDef>();
                         foreach (ThingDef d in ing.filter.AllowedThingDefs)
-                            if ((fixedF == null || fixedF.Allows(d)) && seen.Add(d)) cands.Add(d);
+                        {
+                            if ((fixedF != null && !fixedF.Allows(d)) || fixedOk.Contains(d)) continue;
+                            line.Add(d);
+                            if (seen.Add(d)) cands.Add(d);
+                        }
+                        if (line.Count > 0) m.lines.Add(line);
                     }
                 if (cands.Count == 0) return m; // nothing to choose: no chip
                 m.candidates = cands.Count;
@@ -82,6 +94,8 @@ namespace BillOrganizer
                     var set = new HashSet<ThingDef>(cands);
                     foreach (ThingDef s in GenStuff.AllowedStuffsFor(prod)) if (set.Contains(s)) m.stuffs.Add(s);
                 }
+                m.isStuff = m.stuffs.Count > 1;
+                m.choices = m.isStuff ? m.stuffs : cands;
             }
             catch (Exception ex) { Log.WarningOnce("[BillOrganizer] Could not read the materials of a bill: " + ex.Message, 0x0B110010); }
             return m;
@@ -108,7 +122,7 @@ namespace BillOrganizer
 
             string text = null;
             int icons = 0;
-            if (showAny) text = "BO_MatAnyShort".Translate();
+            if (showAny) text = (m.isStuff ? "BO_MatAnyShort" : "BO_IngAnyShort").Translate();
             else if (m.none) text = "BO_MatNone".Translate();
             else if (m.allowed.Count == 1) { icons = 1; text = m.allowed[0].LabelCap; }
             else if (m.allowed.Count <= 3) icons = m.allowed.Count;
@@ -137,7 +151,7 @@ namespace BillOrganizer
             if (text != null) Ui.TextFit(new Rect(x, r.y, r.xMax - x - Pad + 2f, r.height), text, tc);
 
             var tip = new System.Text.StringBuilder();
-            tip.Append("BO_MatTipHead".Translate());
+            tip.Append((m.isStuff ? "BO_MatTipHead" : "BO_IngTipHead").Translate());
             foreach (ThingDef d in m.allowed.Take(12))
             {
                 int have = Stock(map, d);
@@ -148,53 +162,29 @@ namespace BillOrganizer
             if (clickable) tip.Append("\n\n").Append("BO_MatClickTip".Translate());
             if (!Ui.PopupOpen) TooltipHandler.TipRegion(r, tip.ToString());
             // right click first: Widgets.ButtonInvisible answers every mouse button
-            if (clickable && Mats.RightClicked(r)) OpenMultiPicker(b, m, map);
-            else if (clickable && Widgets.ButtonInvisible(r)) OpenMaterialMenu(b, m, map);
+            if (clickable && Mats.RightClicked(r)) OpenPicker(b, m, map, true);
+            else if (clickable && Widgets.ButtonInvisible(r)) OpenPicker(b, m, map, false);
             return r;
         }
 
-        /// <summary>Menu that restricts an existing bill to one material (same rule as RecipeEntry.Configure) or restores the default.</summary>
-        public static void OpenMaterialMenu(Bill b, MatInfo m, Map map)
-        {
-            ThingFilter defF = b.recipe.defaultIngredientFilter;
-            var list = new List<FloatMenuOption>
-            {
-                new FloatMenuOption("BO_MatAny".Translate(), () =>
-                {
-                    foreach (ThingDef s in m.stuffs) b.ingredientFilter.SetAllow(s, defF == null || defF.Allows(s));
-                    cacheTime = -999f;
-                })
-            };
-            foreach (ThingDef s in m.stuffs.OrderByDescending(d => Stock(map, d)).ThenBy(d => d.label))
-            {
-                ThingDef pick = s;
-                int have = Stock(map, s);
-                list.Add(new FloatMenuOption(s.LabelCap + (have >= 0 ? " (" + have + ")" : ""), () =>
-                {
-                    foreach (ThingDef o in m.stuffs) b.ingredientFilter.SetAllow(o, o == pick);
-                    cacheTime = -999f;
-                }));
-            }
-            list.Add(new FloatMenuOption("BO_MatMulti".Translate(), () => OpenMultiPicker(b, m, map)));
-            Find.WindowStack.Add(new FloatMenu(list));
-        }
-
         /// <summary>
-        /// Checkbox popup for several materials of a bill already in the queue. Every click goes straight to the bill's filter (only the
-        /// materials of the product; fixed and non-material ingredients are left as they are). "Default" = the recipe's default filter.
+        /// The material/ingredient popup for a bill already in the queue: single mode (left click: one, or "Any (default)" = the recipe's
+        /// default filter) or multi (right click / "Several..."). Every change goes straight to the bill's filter, only for the choices
+        /// (fixed and non-choice ingredients are left as they are).
         /// </summary>
-        public static void OpenMultiPicker(Bill b, MatInfo m, Map map)
+        public static void OpenPicker(Bill b, MatInfo m, Map map, bool multi)
         {
             if (b?.ingredientFilter == null || m == null || !m.CanPick) return;
             ThingFilter defF = b.recipe.defaultIngredientFilter;
-            List<ThingDef> cands = m.stuffs.ToList();
-            Window_MaterialPicker.Open(b, cands, cands.Where(m.allowed.Contains), cands.Where(d => defF == null || defF.Allows(d)),
+            List<ThingDef> cands = m.choices.ToList();
+            string title = (m.isStuff ? "BO_MatTipHead" : "BO_IngTipHead").Translate();
+            Window_MaterialPicker.Open(b, title, cands, cands.Where(m.allowed.Contains), cands.Where(d => defF == null || defF.Allows(d)),
                 d => Stock(map, d), set =>
                 {
                     if (b.ingredientFilter == null) return;
                     foreach (ThingDef s in cands) b.ingredientFilter.SetAllow(s, set.Contains(s));
                     cacheTime = -999f;
-                });
+                }, multi, m.isStuff ? null : m.lines);
         }
 
         /// <summary>The vanilla settings dialog (filters, quality, hit points, radius, zone, pawn...).</summary>

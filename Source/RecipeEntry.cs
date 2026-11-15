@@ -564,9 +564,11 @@ namespace BillOrganizer
                 }
                 if (o.stuffs != null && bill.ingredientFilter != null)
                 {
-                    // the filter is shared by every ingredient of the recipe: only the materials left out are switched off
+                    // the filter is shared by every ingredient of the recipe: only the choices left out are switched off
+                    // (materials of the product, or the ingredients of a meal/drug; fixed ingredients and the rest stay)
+                    HashSet<ThingDef> cands = ChoiceSet;
                     foreach (ThingDef d in bill.ingredientFilter.AllowedThingDefs.ToList())
-                        if (d.IsStuff && !o.stuffs.Contains(d)) bill.ingredientFilter.SetAllow(d, false);
+                        if (cands.Contains(d) && !o.stuffs.Contains(d)) bill.ingredientFilter.SetAllow(d, false);
                     foreach (ThingDef s in o.stuffs) bill.ingredientFilter.SetAllow(s, true);
                     // automatic name with one or two materials; with more the vanilla name stays (the queue chip shows them)
                     if (BillOrganizerMod.Settings.autoName && bill is IRenameable ren && o.stuffs.Count >= 1 && o.stuffs.Count <= 2)
@@ -575,6 +577,66 @@ namespace BillOrganizer
             }
             catch (Exception ex) { Log.Warning("[BillOrganizer] Could not apply the bill options for " + recipe.defName + ": " + ex.Message); }
         }
+
+        List<ThingDef> choices;
+        HashSet<ThingDef> choiceSet;
+
+        /// <summary>True when the choice is the product's material (one per craft); false when it is the ingredients (meals, drugs...).</summary>
+        public bool ChoicesAreStuff => AllowedStuffs().Count > 1;
+
+        /// <summary>
+        /// What the bill options can restrict: the product's materials when it is made from stuff, otherwise every ingredient of the
+        /// lines that offer a choice (fixed ingredients never look at the bill filter). Default-allowed only, so "every one" = any.
+        /// </summary>
+        public List<ThingDef> Choices()
+        {
+            if (choices != null) return choices;
+            List<ThingDef> st = AllowedStuffs();
+            if (st.Count > 1) choices = st;
+            else
+            {
+                choices = new List<ThingDef>();
+                HashSet<ThingDef> fixedOk = FixedLineDefs(recipe);
+                var seen = new HashSet<ThingDef>();
+                foreach (IngInfo i in ings)
+                    if (i.ing != null && !i.ing.IsFixedIngredient)
+                        foreach (ThingDef d in i.defs) if (!fixedOk.Contains(d) && seen.Add(d)) choices.Add(d);
+            }
+            return choices;
+        }
+
+        /// <summary>
+        /// Defs a fixed line of the recipe takes: Bill.IsFixedOrAllowedIngredient accepts them before it reads the bill filter (1.7), so
+        /// switching them off does nothing and they are never offered as a choice.
+        /// </summary>
+        public static HashSet<ThingDef> FixedLineDefs(RecipeDef r)
+        {
+            var set = new HashSet<ThingDef>();
+            if (r?.ingredients == null) return set;
+            foreach (IngredientCount ing in r.ingredients)
+                if (ing?.filter != null && ing.IsFixedIngredient && ing.FixedIngredient != null) set.Add(ing.FixedIngredient);
+            return set;
+        }
+
+        /// <summary>
+        /// The ingredient lines as sets of choices, when the choices are ingredients and 2+ lines offer them (fine meal: meat + plants);
+        /// null otherwise. The picker uses it so one pick narrows only its own line.
+        /// </summary>
+        public List<HashSet<ThingDef>> ChoiceLines()
+        {
+            if (ChoicesAreStuff) return null;
+            HashSet<ThingDef> c = ChoiceSet;
+            var lines = new List<HashSet<ThingDef>>();
+            foreach (IngInfo i in ings)
+            {
+                if (i.ing == null || i.ing.IsFixedIngredient) continue;
+                var l = new HashSet<ThingDef>(i.defs.Where(c.Contains));
+                if (l.Count > 0) lines.Add(l);
+            }
+            return lines.Count > 1 ? lines : null;
+        }
+
+        public HashSet<ThingDef> ChoiceSet => choiceSet ?? (choiceSet = new HashSet<ThingDef>(Choices()));
 
         List<ThingDef> allowedStuffs;
 

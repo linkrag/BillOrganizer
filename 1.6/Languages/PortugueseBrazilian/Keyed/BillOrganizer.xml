@@ -148,7 +148,7 @@
 	<BO_TimesTip>Quantas cópias desta tarefa adicionar de uma vez (até o espaço livre da lista).</BO_TimesTip>
 	<BO_Material>Material</BO_Material>
 	<BO_MatAny>Qualquer (padrão)</BO_MatAny>
-	<BO_MaterialTip>Clique esquerdo: restringe a tarefa a um material. Clique direito: escolhe vários materiais. O número no menu é o estoque.</BO_MaterialTip>
+	<BO_MaterialTip>Clique: escolhe um material (ou qualquer). Clique direito: escolhe vários. O número à direita é o estoque.</BO_MaterialTip>
 	<BO_MatSortTip>Ordena os materiais por este atributo.</BO_MatSortTip>
 	<BO_IngClickTip>Clique: informação, achar no mapa, enfileirar em outra bancada.</BO_IngClickTip>
 	<BO_IngInfo>Ficha de informação</BO_IngInfo>
@@ -178,12 +178,19 @@
 	<BO_MatNone>Nenhum material liberado</BO_MatNone>
 	<BO_MatSome>{0} de {1} liberados</BO_MatSome>
 	<BO_MatTipHead>Materiais liberados</BO_MatTipHead>
-	<BO_MatClickTip>Clique: um material para esta tarefa. Clique direito: vários materiais.</BO_MatClickTip>
-	<BO_MatMulti>Vários materiais...</BO_MatMulti>
+	<BO_MatClickTip>Clique: escolhe um. Clique direito: escolhe vários.</BO_MatClickTip>
+	<BO_MatMulti>Escolher vários...</BO_MatMulti>
 	<BO_MatPlus>{0} + {1}</BO_MatPlus>
 	<BO_MatAllBtn>Todos</BO_MatAllBtn>
 	<BO_MatNoneBtn>Nenhum</BO_MatNoneBtn>
 	<BO_MatDefaultBtn>Padrão</BO_MatDefaultBtn>
+	<BO_IngRow>Ingredientes</BO_IngRow>
+	<BO_IngAny>Qualquer (padrão)</BO_IngAny>
+	<BO_IngAnyShort>Qualquer ingrediente</BO_IngAnyShort>
+	<BO_IngTipHead>Ingredientes liberados</BO_IngTipHead>
+	<BO_IngTip>Clique: usa só um ingrediente (ou qualquer). Clique direito: escolhe vários. O número à direita é o estoque.</BO_IngTip>
+	<BO_MatSearchHint>Buscar...</BO_MatSearchHint>
+	<BO_MatOtherGroup>Outros</BO_MatOtherGroup>
 	<BO_QMoveUp>Subir (Shift: para o topo). Também dá para arrastar o cartão.</BO_QMoveUp>
 	<BO_QMoveDown>Descer (Shift: para o fim). Também dá para arrastar o cartão.</BO_QMoveDown>
 	<BO_QDelete>Apagar</BO_QDelete>

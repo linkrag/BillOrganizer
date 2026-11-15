@@ -4,9 +4,11 @@ Versioning: SemVer. 1.0.0 = first Steam Workshop publication (2026-11-07). MINOR
 
 ## 1.4.0 (2026-11-15)
 - New: allow several materials in a bill without opening the vanilla dialog. Right click the material button (recipe details or a queue card) for a checklist with your stock, plus All / None / Default.
-- The material menu has a new "Several materials..." entry that opens the same checklist; left click still picks one material.
+- The material button opens a compact list with stock (replaces the long menu): click one to pick it, or "Pick several..." to switch to the checklist.
+- Meals, drugs and other bills without a material can now choose their ingredients the same way (e.g. only berries in a dessert).
+- Long lists (100+ ingredients) have a search box and category headers; a header click toggles the whole group.
 - In the materials list of the details, Ctrl+click adds or removes a material.
-- "Can make" counts every allowed material, and new bills get a name like "(Steel, Plasteel)".
+- "Can make" counts every allowed material or ingredient, and new bills get a name like "(Steel, Plasteel)".
 
 ## 1.3.1 (2026-11-15)
 - Fixed: operations (e.g. peg leg) added from a colonist's Operations tab opened the recipe window and made a bill without a body part: the doctor used up the ingredients but no surgery happened.

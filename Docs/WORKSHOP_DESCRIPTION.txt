@@ -9,14 +9,14 @@
 [*][b]Bonuses and effects[/b]: what an item does beyond its combat stats. Covers stats when worn or equipped (mechanitor bandwidth, psychic sensitivity, move speed...), granted abilities and charges, shields, worn hediffs, implant efficiency, mech bandwidth cost, and drug and food effects. Shown in the details, in compare, as a list marker and as sortable columns; search them with "+" (+bandwidth).
 [*]Detail panel: ingredients you have vs. need, armor for every material, and a side-by-side compare for up to 3 recipes with "Differences". Pick a material and the stats, value and "can make" follow it. Click an ingredient to open its info, find it on the map or make it at another bench.
 [*][b]Can make N[/b]: batches your stored resources allow, the limiting ingredient, and a "Max" button.
-[*]Bill options before adding: do X times / until you have X / forever, quantity presets (1x, 5x, 25x, 50x, in whole batches for "until X"), Ctrl x10 and Shift x100 (your game keys), several bills at once, one or several materials (right click).
+[*]Bill options before adding: do X times / until you have X / forever, quantity presets (1x, 5x, 25x, 50x, in whole batches for "until X"), Ctrl x10 and Shift x100 (your game keys), several bills at once, one or several materials or ingredients (right click).
 [*]Locked or removed recipes never show up.
 [/list]
 
 [h2]Bills and benches[/h2]
 [list]
 [*]Compact bill tab: queue, recipe list and details in the vanilla tab, with its own paste button and close button.
-[*]Bill queue as cards: drag to reorder, pause, copy, duplicate, change materials (right click: several). Click a card to see its recipe. "Until X" shows how many you already have, and its +/- moves by whole batches.
+[*]Bill queue as cards: drag to reorder, pause, copy, duplicate, change materials or ingredients (right click: several). Click a card to see its recipe. "Until X" shows how many you already have, and its +/- moves by whole batches.
 [*][b]Copy queue[/b]: copy a whole bench queue and paste it on another bench. Batch actions: pause or resume all, clear finished, clear the queue.
 [*]Queue templates, saved across all your saves.
 [*][b]Link bench[/b]: two or more benches of the same type share one queue.
@@ -59,8 +59,9 @@
 [h2]Changelog[/h2]
 [b]1.4.0[/b] (2026-11-15)
 [list]
-[*]New: several materials per bill without the vanilla dialog. Right click the material button (details or queue card) for a checklist with stock and All / None / Default; the menu also has "Several materials...".
-[*]Ctrl+click in the details' materials list adds or removes one. "Can make" counts all allowed materials.
+[*]New: several materials per bill without the vanilla dialog. Click the material button for a compact list with stock; right click (or "Pick several...") for a checklist with All / None / Default.
+[*]Meals, drugs and other bills choose their ingredients the same way, with search and category groups for long lists.
+[*]Ctrl+click in the details' materials list adds or removes one. "Can make" counts all allowed choices.
 [/list]
 [b]1.3.1[/b] (2026-11-15)
 [list]

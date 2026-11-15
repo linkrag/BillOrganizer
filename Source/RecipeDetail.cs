@@ -225,46 +225,39 @@ namespace BillOrganizer
             TooltipHandler.TipRegion(new Rect(0f, y, 84f, 24f), "BO_TimesTip".Translate() + "\n" + Ui.StepKeysTip());
             y += 28f;
 
-            List<ThingDef> stuffs = e.AllowedStuffs();
-            if (stuffs.Count > 1)
+            // the product's material, or (meals, drugs...) the ingredients of the lines that offer a choice
+            List<ThingDef> choices = e.Choices();
+            if (choices.Count > 1)
             {
-                Ui.Text_(new Rect(0f, y, 80f, 24f), "BO_Material".Translate(), Ui.Dim);
+                bool stuff = e.ChoicesAreStuff;
+                Ui.Text_(new Rect(0f, y, 80f, 24f), (stuff ? "BO_Material" : "BO_IngRow").Translate(), Ui.Dim);
                 var btn = new Rect(84f, y, w - 84f, 24f);
-                string cur = Mats.Label(opts.stuffs);
-                string tip = "BO_MaterialTip".Translate();
+                string cur = opts.stuffs == null ? (stuff ? "BO_MatAny" : "BO_IngAny").Translate().ToString() : Mats.Label(opts.stuffs);
+                string tip = (stuff ? "BO_MaterialTip" : "BO_IngTip").Translate();
                 if (opts.stuffs != null && opts.stuffs.Count > 2) tip = string.Join(", ", opts.stuffs.Select(s => s.LabelCap.ToString())) + "\n\n" + tip;
                 // right click first: the chip's button answers every mouse button
-                if (Mats.RightClicked(btn)) OpenMultiPicker(e, stuffs);
-                else if (Ui.Chip(btn, cur.Truncate(btn.width - 30f), opts.stuffs != null, tip)) OpenMaterialMenu(e, stuffs);
+                if (Mats.RightClicked(btn)) OpenChoicePicker(e, choices, true);
+                else if (Ui.Chip(btn, cur.Truncate(btn.width - 30f), opts.stuffs != null, tip)) OpenChoicePicker(e, choices, false);
                 if (opts.stuffs != null && opts.stuffs.Count == 0) { GUI.color = Ui.Bad; Widgets.DrawBox(btn, 1); GUI.color = Color.white; } // "none": red outline + label
-                Ui.Glyph(new Rect(btn.xMax - 18f, btn.y + 6f, 12f, 12f), Tex.ArrowD, Ui.Dim); // it opens a menu
+                Ui.Glyph(new Rect(btn.xMax - 18f, btn.y + 6f, 12f, 12f), Tex.ArrowD, Ui.Dim); // it opens a list
                 y += 28f;
             }
             return y + 4f;
         }
 
-        void OpenMaterialMenu(RecipeEntry e, List<ThingDef> stuffs)
-        {
-            var list = new List<FloatMenuOption> { new FloatMenuOption("BO_MatAny".Translate(), () => { stuffFor = e; opts.stuffs = null; }) };
-            foreach (ThingDef s in stuffs.OrderByDescending(d => avail.CountOf(d)).ThenBy(d => d.label))
-            {
-                ThingDef pick = s;
-                int have = avail.CountOf(s);
-                list.Add(new FloatMenuOption(s.LabelCap + (have >= 0 ? " (" + have + ")" : ""), () => { stuffFor = e; opts.stuffs = new List<ThingDef> { pick }; }));
-            }
-            list.Add(new FloatMenuOption("BO_MatMulti".Translate(), () => OpenMultiPicker(e, stuffs)));
-            Find.WindowStack.Add(new FloatMenu(list));
-        }
-
-        /// <summary>Checkbox popup for several materials; every click updates the bill options at once (null = any, see Mats.Normalize).</summary>
-        void OpenMultiPicker(RecipeEntry e, List<ThingDef> stuffs)
+        /// <summary>
+        /// The material/ingredient popup: single mode (left click: pick one, or any) or multi (right click / "Several..."). Every change
+        /// goes to the bill options at once (null = any, see Mats.Normalize).
+        /// </summary>
+        void OpenChoicePicker(RecipeEntry e, List<ThingDef> choices, bool multi)
         {
             List<ThingDef> current = stuffFor == e ? opts.stuffs : null;
-            Window_MaterialPicker.Open(e, stuffs, current, stuffs, d => avail != null ? avail.CountOf(d) : -1, set =>
+            string title = (e.ChoicesAreStuff ? "BO_MatTipHead" : "BO_IngTipHead").Translate();
+            Window_MaterialPicker.Open(e, title, choices, current, choices, d => avail != null ? avail.CountOf(d) : -1, set =>
             {
                 stuffFor = e;
-                opts.stuffs = Mats.Normalize(set, stuffs);
-            });
+                opts.stuffs = Mats.Normalize(set, choices);
+            }, multi, e.ChoiceLines());
         }
 
         // ------------------------------------------------------------ selected recipe

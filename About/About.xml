@@ -17,7 +17,7 @@
 - Pinned resources: Ctrl+click a resource in the list on the left; a panel beside it shows the stock, a minimum alert and the recipes that use it.
 - A "Recipes" button on every workbench opens the same catalog, so it also works with Nice Bill Tab.
 - Small benches keep the vanilla menu (threshold in the mod settings). Shift keeps the window open after adding.
-- Bill queue as cards (drag, pause, copy, one or several materials), copy a whole queue to another bench, queue templates, linked benches and bench priority.
+- Bill queue as cards (drag, pause, copy, one or several materials or ingredients), copy a whole queue to another bench, queue templates, linked benches and bench priority.
 - Bonuses and effects of items (mechanitor bandwidth, abilities, shields, implants, drugs) in the detail, compare and search (+bandwidth).
 - Work task force: a "Task force" button on the Work tab puts many colonists on a work type (e.g. Handling at 1) for a few hours, then gives each one back the priority they had.
 - Auto slaughter: a "Babies" column keeps babies (about 20% of the meat) out of slaughter and out of the limits.

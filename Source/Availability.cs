@@ -163,16 +163,25 @@ namespace BillOrganizer
             if (stuffs == null) { limit = null; return e.canMake; }
             if (stuffs.Count == 0) { limit = "BO_MatNone".Translate(); return 0; }
             int n = int.MaxValue;
+            // the choices are the product's materials or, for meals/drugs, the ingredients of every line that offers a choice
+            HashSet<ThingDef> choice = e.ChoiceSet, picked = new HashSet<ThingDef>(stuffs);
             foreach (IngInfo i in e.ings)
             {
                 if (i.needBase <= 0f) continue;
-                bool restricted = i.defs.Any(stuffs.Contains);
+                bool restricted = i.ing != null && !i.ing.IsFixedIngredient && i.defs.Any(choice.Contains);
+                List<ThingDef> linePicked = restricted ? i.defs.Where(picked.Contains).ToList() : null;
+                if (restricted && linePicked.Count == 0)
+                {
+                    // the bill allows nothing this line can use: it never starts
+                    n = 0; limit = i.defs.Count == 1 ? i.defs[0].LabelCap.ToString() : i.ing.filter.Summary.CapitalizeFirst();
+                    break;
+                }
                 float sum = 0f, best = 0f;
                 int perMat = 0; // made-from-stuff with several picked: each craft uses ONE material, but each may use a different one
                 bool known = false;
                 foreach (ThingDef d in i.defs)
                 {
-                    if (restricted && d.IsStuff && !stuffs.Contains(d)) continue;
+                    if (restricted && choice.Contains(d) && !picked.Contains(d)) continue;
                     int c = Count(d);
                     if (c < 0) continue;
                     known = true;
@@ -182,11 +191,11 @@ namespace BillOrganizer
                     perMat += Mathf.FloorToInt((v + 0.0001f) / i.needBase);
                 }
                 if (!known) continue;
-                int b = i.single && restricted && stuffs.Count > 1 ? perMat : Mathf.FloorToInt(((i.single ? best : sum) + 0.0001f) / i.needBase);
+                int b = i.single && restricted && linePicked.Count > 1 ? perMat : Mathf.FloorToInt(((i.single ? best : sum) + 0.0001f) / i.needBase);
                 if (b < n)
                 {
                     n = b;
-                    limit = restricted ? Mats.Label(stuffs) : i.defs.Count == 1 ? i.defs[0].LabelCap.ToString() : i.ing.filter.Summary.CapitalizeFirst();
+                    limit = restricted ? Mats.Label(linePicked) : i.defs.Count == 1 ? i.defs[0].LabelCap.ToString() : i.ing.filter.Summary.CapitalizeFirst();
                 }
             }
             return n == int.MaxValue ? -1 : n;
