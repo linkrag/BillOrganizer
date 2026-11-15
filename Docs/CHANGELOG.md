@@ -6,7 +6,7 @@ Versioning: SemVer. 1.0.0 = first Steam Workshop publication (2026-11-07). MINOR
 - New: allow several materials in a bill without opening the vanilla dialog. Right click the material button (recipe details or a queue card) for a checklist with your stock, plus All / None / Default.
 - The material button opens a compact list with stock (replaces the long menu): click one to pick it, or "Pick several..." to switch to the checklist.
 - Meals, drugs and other bills without a material can now choose their ingredients the same way (e.g. only berries in a dessert).
-- Long lists (100+ ingredients) have a search box and category headers; a header click toggles the whole group.
+- Long lists (100+ ingredients) have a search box and category headers; a header click toggles the whole group, and a partly allowed group shows the game's "partial" box.
 - In the materials list of the details, Ctrl+click adds or removes a material.
 - "Can make" counts every allowed material or ingredient, and new bills get a name like "(Steel, Plasteel)".
 

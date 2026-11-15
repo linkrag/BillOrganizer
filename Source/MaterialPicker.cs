@@ -257,8 +257,9 @@ namespace BillOrganizer
             float x = row.x + 2f;
             if (multi)
             {
-                // tri-state: full = all, empty = none, a partial group shows its count on the right
-                Widgets.CheckboxDraw(x, row.y + 2f, on == members.Count, false, 20f);
+                // tri-state: full = all, empty = none, partial = the vanilla "partial" box (as in the game's filter tree) + the count
+                bool partial = on > 0 && on < members.Count;
+                Widgets.CheckboxDraw(x, row.y + 2f, on == members.Count, false, 20f, null, partial ? Widgets.CheckboxPartialTex : null);
                 x += 26f;
             }
             string cnt = multi ? on + "/" + members.Count : members.Count.ToString();
