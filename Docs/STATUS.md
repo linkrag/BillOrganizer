@@ -5,7 +5,7 @@ Compila em 1.6 e 1.7 (3/nov/2026). **Nada foi testado no jogo ainda**; o visual 
 ## Confirmações finais de 15/nov (5 prints + log lido por mim)
 - **Confirmado**: nome automático com a opção ligada ("Make heavy mace (Steel)") e a tooltip nova da opção; tooltip do chip citando Ctrl+clique e as linhas; ícone do porco no cartão; linha vazia = "No material allowed" vermelho; dica visível e Ctrl+clique na tabela (relato do usuário: OK).
 - **`Player.log` (sessão 17:40, 1.7.5005)**: nenhum bloco ERROR/WARN com `BillOrganizer` na pilha (varredura por bloco em Python; os 95 ERROR do log são de outros mods); só a linha INFO do "Until X".
-- **Ainda sem print**: Ctrl+clique dentro da caixinha (modo de um item -> caixas sem fechar) e a tooltip do "Escolher vários..."; 1.6 nunca testada nesta rodada.
+- **Confirmado depois (relato do usuário)**: Ctrl+clique dentro da caixinha (2 lãs -> caixas sem fechar) e a tooltip do "Escolher vários...". **1.4.0 encerrada pelo usuário (15/nov, "tudo ok")**; 1.6 não testada nesta rodada. Pendente com o usuário: "Atualizar na Oficina" e colar a `WORKSHOP_DESCRIPTION.txt`.
 
 ## Ctrl+clique na lista da caixinha + log lido por mim (15/nov/2026, mesma 1.4.0) - instalado (1.6 e 1.7), **NÃO testado no jogo**
 - **Confirmado (5 prints)**: cartão "Cook fine meal" com o ícone do porco (rótulo por linha); tooltip por linha no cartão da sobremesa ("Raw fruits: ... +10 / Animal products: ... +55 / Condiments: any (default)" + explicação das linhas); linha vazia = "No material allowed" vermelho no cartão (MEAT 1/115, resto 0); lista de materiais do machado com grupos RAW RESOURCES/STONE BLOCKS; dica visível embaixo da tabela de materiais e Ctrl+clique na tabela (4 linhas marcadas).
