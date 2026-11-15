@@ -128,7 +128,7 @@
 	<BO_QueueTabTip>Show the bills already queued on this bench: drag to reorder, pause, copy, templates.</BO_QueueTabTip>
 	<BO_SetIngIcons>Ingredient icons under each recipe name</BO_SetIngIcons>
 	<BO_SetAutoName>Name the bill after the picked material</BO_SetAutoName>
-	<BO_SetAutoNameTip>Only when a material is picked in the detail panel: the bill is named "Recipe (Material)".</BO_SetAutoNameTip>
+	<BO_SetAutoNameTip>Off by default. When on, a bill added from the detail panel with one or two materials (or ingredients) picked is named "Recipe (Steel)" or "Recipe (Steel, Plasteel)". Bills changed later from the queue are not renamed.</BO_SetAutoNameTip>
 	<BO_SetStepByBatch>"Until X" steps by what one craft makes (all bills)</BO_SetStepByBatch>
 	<BO_SetStepByBatchTip>The -/+ of "Until X" adds or removes what one craft makes (5 for "mortar shells x5", 200 for "cartridge x200"), also in the vanilla bill list and in other mods. Some mods set a fixed step (Combat Extended uses 20 for every ammo). Off: the original steps come back.</BO_SetStepByBatchTip>
 	<BO_SetGlobalButton>"Bills" button on the bottom bar (all benches, queues, templates)</BO_SetGlobalButton>
@@ -148,7 +148,7 @@
 	<BO_TimesTip>How many copies of this bill to add at once (up to the free space of the bill list).</BO_TimesTip>
 	<BO_Material>Material</BO_Material>
 	<BO_MatAny>Any (default)</BO_MatAny>
-	<BO_MaterialTip>Click: pick one material (or any). Right click: pick several. The number on the right is the stock.</BO_MaterialTip>
+	<BO_MaterialTip>Click: pick one material (or any). Ctrl+click in the list or right click: pick several. The number on the right is the stock.</BO_MaterialTip>
 	<BO_MatSortTip>Order the materials by this stat.</BO_MatSortTip>
 	<BO_IngClickTip>Click: info, find on the map, queue it on another bench.</BO_IngClickTip>
 	<BO_IngInfo>Info card</BO_IngInfo>
@@ -178,7 +178,7 @@
 	<BO_MatNone>No material allowed</BO_MatNone>
 	<BO_MatSome>{0} of {1} allowed</BO_MatSome>
 	<BO_MatTipHead>Allowed materials</BO_MatTipHead>
-	<BO_MatClickTip>Click: pick one. Right click: pick several.</BO_MatClickTip>
+	<BO_MatClickTip>Click: pick one. Ctrl+click in the list or right click: pick several.</BO_MatClickTip>
 	<BO_MatMulti>Pick several...</BO_MatMulti>
 	<BO_MatPlus>{0} + {1}</BO_MatPlus>
 	<BO_MatAllBtn>All</BO_MatAllBtn>
@@ -188,13 +188,14 @@
 	<BO_IngAny>Any (default)</BO_IngAny>
 	<BO_IngAnyShort>Any ingredient</BO_IngAnyShort>
 	<BO_IngTipHead>Allowed ingredients</BO_IngTipHead>
-	<BO_IngTip>Click: use only one ingredient (or any). Right click: pick several. The number on the right is the stock.</BO_IngTip>
+	<BO_IngTip>Click: use only one ingredient (or any). Ctrl+click in the list or right click: pick several. The number on the right is the stock.</BO_IngTip>
 	<BO_MatSearchHint>Search...</BO_MatSearchHint>
 	<BO_MatOtherGroup>Other</BO_MatOtherGroup>
 	<BO_MatCollapseTip>Collapse or expand this group. Shift+click: every group.</BO_MatCollapseTip>
 	<BO_IngLinesTip>This recipe has several ingredient lines (e.g. meat + vegetables). Picking one ingredient only narrows its own line; the other lines keep what they allow.</BO_IngLinesTip>
 	<BO_IngLineAny>any (default)</BO_IngLineAny>
 	<BO_MatTableHint>Click a row: only this material (again: any). Ctrl+click: add or remove it.</BO_MatTableHint>
+	<BO_MatMultiTip>Switch to checkboxes to allow several. Shortcut: Ctrl+click a row adds or removes it and keeps the list open.</BO_MatMultiTip>
 	<BO_QMoveUp>Move up (Shift: to the top). You can also drag the card.</BO_QMoveUp>
 	<BO_QMoveDown>Move down (Shift: to the bottom). You can also drag the card.</BO_QMoveDown>
 	<BO_QDelete>Delete</BO_QDelete>

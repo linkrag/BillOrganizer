@@ -275,7 +275,9 @@ namespace BillOrganizer
             float by = inRect.height - FootH + 2f, bh = FootH - 4f;
             if (!multi)
             {
-                if (Ui.Chip(new Rect(0f, by, inRect.width, bh), "BO_MatMulti".Translate(), false)) { multi = true; SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(); }
+                var multiR = new Rect(0f, by, inRect.width, bh);
+                TooltipHandler.TipRegion(multiR, "BO_MatMultiTip".Translate()); // Ui.Chip hides tips while this popup is open
+                if (Ui.Chip(multiR, "BO_MatMulti".Translate(), false)) { multi = true; SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(); }
                 return;
             }
             // All / None act on what the search shows; Default always on the whole list
@@ -368,6 +370,17 @@ namespace BillOrganizer
             {
                 if (on) set.Remove(d); else set.Add(d);
                 (on ? SoundDefOf.Checkbox_TurnedOff : SoundDefOf.Checkbox_TurnedOn).PlayOneShotOnCamera();
+                Changed();
+            }
+            else if (Event.current.control)
+            {
+                // Ctrl+click (same as the detail's materials table): add / remove this one and stay open in the multi mode. From "any",
+                // it starts with only this one (in its line), like the table does
+                if (IsDefaultSet) PickOnly(d);
+                else if (on) set.Remove(d);
+                else set.Add(d);
+                multi = true;
+                (on && !IsDefaultSet ? SoundDefOf.Checkbox_TurnedOff : SoundDefOf.Checkbox_TurnedOn).PlayOneShotOnCamera();
                 Changed();
             }
             else

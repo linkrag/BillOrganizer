@@ -128,7 +128,7 @@
 	<BO_QueueTabTip>Mostra as tarefas já na fila desta bancada: arraste para reordenar, pause, copie, modelos.</BO_QueueTabTip>
 	<BO_SetIngIcons>Ícones dos ingredientes sob o nome da receita</BO_SetIngIcons>
 	<BO_SetAutoName>Nomear a tarefa com o material escolhido</BO_SetAutoName>
-	<BO_SetAutoNameTip>Só quando um material é escolhido no painel de detalhe: a tarefa vira "Receita (Material)".</BO_SetAutoNameTip>
+	<BO_SetAutoNameTip>Desligada por padrão. Ligada, a tarefa adicionada pelo painel de detalhe com um ou dois materiais (ou ingredientes) escolhidos vira "Receita (Aço)" ou "Receita (Aço, Plastaço)". Tarefas mudadas depois pela fila não são renomeadas.</BO_SetAutoNameTip>
 	<BO_SetStepByBatch>"Até X" anda pelo que uma construção produz (todas as tarefas)</BO_SetStepByBatch>
 	<BO_SetStepByBatchTip>O -/+ de "Até X" soma ou tira o que uma construção produz (5 em "mortar shells x5", 200 em "cartridge x200"), também na lista de tarefas vanilla e em outros mods. Alguns mods usam um passo fixo (o Combat Extended usa 20 em toda munição). Desligado: voltam os passos originais.</BO_SetStepByBatchTip>
 	<BO_SetGlobalButton>Botão "Tarefas" na barra inferior (todas as bancadas, filas, modelos)</BO_SetGlobalButton>
@@ -148,7 +148,7 @@
 	<BO_TimesTip>Quantas cópias desta tarefa adicionar de uma vez (até o espaço livre da lista).</BO_TimesTip>
 	<BO_Material>Material</BO_Material>
 	<BO_MatAny>Qualquer (padrão)</BO_MatAny>
-	<BO_MaterialTip>Clique: escolhe um material (ou qualquer). Clique direito: escolhe vários. O número à direita é o estoque.</BO_MaterialTip>
+	<BO_MaterialTip>Clique: escolhe um material (ou qualquer). Ctrl+clique na lista ou clique direito: escolhe vários. O número à direita é o estoque.</BO_MaterialTip>
 	<BO_MatSortTip>Ordena os materiais por este atributo.</BO_MatSortTip>
 	<BO_IngClickTip>Clique: informação, achar no mapa, enfileirar em outra bancada.</BO_IngClickTip>
 	<BO_IngInfo>Ficha de informação</BO_IngInfo>
@@ -178,7 +178,7 @@
 	<BO_MatNone>Nenhum material liberado</BO_MatNone>
 	<BO_MatSome>{0} de {1} liberados</BO_MatSome>
 	<BO_MatTipHead>Materiais liberados</BO_MatTipHead>
-	<BO_MatClickTip>Clique: escolhe um. Clique direito: escolhe vários.</BO_MatClickTip>
+	<BO_MatClickTip>Clique: escolhe um. Ctrl+clique na lista ou clique direito: escolhe vários.</BO_MatClickTip>
 	<BO_MatMulti>Escolher vários...</BO_MatMulti>
 	<BO_MatPlus>{0} + {1}</BO_MatPlus>
 	<BO_MatAllBtn>Todos</BO_MatAllBtn>
@@ -188,13 +188,14 @@
 	<BO_IngAny>Qualquer (padrão)</BO_IngAny>
 	<BO_IngAnyShort>Qualquer ingrediente</BO_IngAnyShort>
 	<BO_IngTipHead>Ingredientes liberados</BO_IngTipHead>
-	<BO_IngTip>Clique: usa só um ingrediente (ou qualquer). Clique direito: escolhe vários. O número à direita é o estoque.</BO_IngTip>
+	<BO_IngTip>Clique: usa só um ingrediente (ou qualquer). Ctrl+clique na lista ou clique direito: escolhe vários. O número à direita é o estoque.</BO_IngTip>
 	<BO_MatSearchHint>Buscar...</BO_MatSearchHint>
 	<BO_MatOtherGroup>Outros</BO_MatOtherGroup>
 	<BO_MatCollapseTip>Recolhe ou expande este grupo. Shift+clique: todos os grupos.</BO_MatCollapseTip>
 	<BO_IngLinesTip>Esta receita tem várias linhas de ingrediente (ex.: carne + vegetais). Escolher um ingrediente só restringe a linha dele; as outras linhas continuam com o que permitem.</BO_IngLinesTip>
 	<BO_IngLineAny>qualquer (padrão)</BO_IngLineAny>
 	<BO_MatTableHint>Clique numa linha: só este material (de novo: qualquer). Ctrl+clique: soma ou tira.</BO_MatTableHint>
+	<BO_MatMultiTip>Troca para caixas de marcação para liberar vários. Atalho: Ctrl+clique numa linha soma ou tira e mantém a lista aberta.</BO_MatMultiTip>
 	<BO_QMoveUp>Subir (Shift: para o topo). Também dá para arrastar o cartão.</BO_QMoveUp>
 	<BO_QMoveDown>Descer (Shift: para o fim). Também dá para arrastar o cartão.</BO_QMoveDown>
 	<BO_QDelete>Apagar</BO_QDelete>
