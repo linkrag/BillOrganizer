@@ -73,6 +73,9 @@ namespace BillOrganizer
         Vector2 scroll;
 
         // the click outside that closes the popup reaches the chip in the same event: a click on the same chip only closes it
+        /// <summary>Collapsed group headers (by label), kept for the session so "Meat" stays folded on every meal bill.</summary>
+        static readonly HashSet<string> collapsed = new HashSet<string>();
+
         static object lastClosedTarget;
         static int lastClosedFrame = -10;
         static float lastClosedTime = -10f;
@@ -200,9 +203,11 @@ namespace BillOrganizer
             var rows = new List<object>(); // string = group header, ThingDef = choice, null = "Any (default)"
             if (!multi && search.NullOrEmpty()) rows.Add(null);
             string last = null;
+            bool searching = !search.NullOrEmpty(); // a search shows every match, folded groups included
             foreach (ThingDef d in vis)
             {
                 if (grouped && groupOf[d] != last) { last = groupOf[d]; rows.Add(last); }
+                if (grouped && !searching && collapsed.Contains(groupOf[d])) continue;
                 rows.Add(d);
             }
 
@@ -253,8 +258,20 @@ namespace BillOrganizer
         {
             List<ThingDef> members = vis.Where(d => groupOf[d] == g).ToList();
             int on = members.Count(set.Contains);
-            if (multi && Mouse.IsOver(row)) Ui.Box(row, Ui.Hover);
+            if (Mouse.IsOver(row)) Ui.Box(row, Ui.Hover);
             float x = row.x + 2f;
+
+            // collapse arrow first (it sits on top of the header's own click): click = this group, Shift+click = every group
+            bool folded = collapsed.Contains(g) && search.NullOrEmpty();
+            var arrow = new Rect(x, row.y, 18f, RowH);
+            Ui.Glyph(new Rect(arrow.x + 3f, arrow.y + 6f, 12f, 12f), folded ? Tex.ArrowR : Tex.ArrowD, Mouse.IsOver(arrow) ? Color.white : Ui.Dim);
+            TooltipHandler.TipRegion(arrow, "BO_MatCollapseTip".Translate());
+            x += 20f;
+            if (Widgets.ButtonInvisible(arrow) || (!multi && Widgets.ButtonInvisible(row)))
+            {
+                ToggleCollapse(g);
+                return;
+            }
             if (multi)
             {
                 // tri-state: full = all, empty = none, partial = the vanilla "partial" box (as in the game's filter tree) + the count
@@ -273,6 +290,15 @@ namespace BillOrganizer
                 SoundDefOf.Tick_Tiny.PlayOneShotOnCamera();
                 Changed();
             }
+        }
+
+        /// <summary>Folds or unfolds one group; with Shift, every group follows the new state of this one.</summary>
+        void ToggleCollapse(string g)
+        {
+            bool fold = !collapsed.Contains(g);
+            IEnumerable<string> which = Event.current.shift ? groupOf.Values.Distinct() : new[] { g };
+            foreach (string k in which) { if (fold) collapsed.Add(k); else collapsed.Remove(k); }
+            SoundDefOf.Tick_Tiny.PlayOneShotOnCamera();
         }
 
         void DrawChoiceRow(Rect row, ThingDef d)

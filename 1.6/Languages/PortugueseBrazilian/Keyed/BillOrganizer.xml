@@ -191,6 +191,7 @@
 	<BO_IngTip>Clique: usa só um ingrediente (ou qualquer). Clique direito: escolhe vários. O número à direita é o estoque.</BO_IngTip>
 	<BO_MatSearchHint>Buscar...</BO_MatSearchHint>
 	<BO_MatOtherGroup>Outros</BO_MatOtherGroup>
+	<BO_MatCollapseTip>Recolhe ou expande este grupo. Shift+clique: todos os grupos.</BO_MatCollapseTip>
 	<BO_QMoveUp>Subir (Shift: para o topo). Também dá para arrastar o cartão.</BO_QMoveUp>
 	<BO_QMoveDown>Descer (Shift: para o fim). Também dá para arrastar o cartão.</BO_QMoveDown>
 	<BO_QDelete>Apagar</BO_QDelete>

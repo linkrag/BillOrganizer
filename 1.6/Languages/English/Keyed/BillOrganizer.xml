@@ -191,6 +191,7 @@
 	<BO_IngTip>Click: use only one ingredient (or any). Right click: pick several. The number on the right is the stock.</BO_IngTip>
 	<BO_MatSearchHint>Search...</BO_MatSearchHint>
 	<BO_MatOtherGroup>Other</BO_MatOtherGroup>
+	<BO_MatCollapseTip>Collapse or expand this group. Shift+click: every group.</BO_MatCollapseTip>
 	<BO_QMoveUp>Move up (Shift: to the top). You can also drag the card.</BO_QMoveUp>
 	<BO_QMoveDown>Move down (Shift: to the bottom). You can also drag the card.</BO_QMoveDown>
 	<BO_QDelete>Delete</BO_QDelete>
