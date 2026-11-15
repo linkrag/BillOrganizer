@@ -192,6 +192,9 @@
 	<BO_MatSearchHint>Search...</BO_MatSearchHint>
 	<BO_MatOtherGroup>Other</BO_MatOtherGroup>
 	<BO_MatCollapseTip>Collapse or expand this group. Shift+click: every group.</BO_MatCollapseTip>
+	<BO_IngLinesTip>This recipe has several ingredient lines (e.g. meat + vegetables). Picking one ingredient only narrows its own line; the other lines keep what they allow.</BO_IngLinesTip>
+	<BO_IngLineAny>any (default)</BO_IngLineAny>
+	<BO_MatTableHint>Click a row: only this material (again: any). Ctrl+click: add or remove it.</BO_MatTableHint>
 	<BO_QMoveUp>Move up (Shift: to the top). You can also drag the card.</BO_QMoveUp>
 	<BO_QMoveDown>Move down (Shift: to the bottom). You can also drag the card.</BO_QMoveDown>
 	<BO_QDelete>Delete</BO_QDelete>

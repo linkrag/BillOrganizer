@@ -192,6 +192,9 @@
 	<BO_MatSearchHint>Buscar...</BO_MatSearchHint>
 	<BO_MatOtherGroup>Outros</BO_MatOtherGroup>
 	<BO_MatCollapseTip>Recolhe ou expande este grupo. Shift+clique: todos os grupos.</BO_MatCollapseTip>
+	<BO_IngLinesTip>Esta receita tem várias linhas de ingrediente (ex.: carne + vegetais). Escolher um ingrediente só restringe a linha dele; as outras linhas continuam com o que permitem.</BO_IngLinesTip>
+	<BO_IngLineAny>qualquer (padrão)</BO_IngLineAny>
+	<BO_MatTableHint>Clique numa linha: só este material (de novo: qualquer). Ctrl+clique: soma ou tira.</BO_MatTableHint>
 	<BO_QMoveUp>Subir (Shift: para o topo). Também dá para arrastar o cartão.</BO_QMoveUp>
 	<BO_QMoveDown>Descer (Shift: para o fim). Também dá para arrastar o cartão.</BO_QMoveDown>
 	<BO_QDelete>Apagar</BO_QDelete>

@@ -21,6 +21,9 @@ namespace BillOrganizer
         public bool isStuff;
         /// <summary>Ingredient lines (choices each takes): a single pick narrows only its own line (fine meal: meat + plants).</summary>
         public List<HashSet<ThingDef>> lines = new List<HashSet<ThingDef>>();
+        public List<ChoiceLine> lineInfo = new List<ChoiceLine>();
+        /// <summary>Ingredient bills with 2+ lines: what the non-default lines allow (fine meal "only pork": [Pork]); null otherwise.</summary>
+        public List<ThingDef> restricted;
         public bool CanPick => choices.Count > 1;
     }
 
@@ -75,7 +78,7 @@ namespace BillOrganizer
                             line.Add(d);
                             if (seen.Add(d)) cands.Add(d);
                         }
-                        if (line.Count > 0) m.lines.Add(line);
+                        if (line.Count > 0) { m.lines.Add(line); m.lineInfo.Add(new ChoiceLine { label = ing.filter.Summary ?? "", defs = line }); }
                     }
                 if (cands.Count == 0) return m; // nothing to choose: no chip
                 m.candidates = cands.Count;
@@ -96,6 +99,13 @@ namespace BillOrganizer
                 }
                 m.isStuff = m.stuffs.Count > 1;
                 m.choices = m.isStuff ? m.stuffs : cands;
+                if (!m.isStuff && m.lines.Count > 1 && !m.isDefault)
+                {
+                    var allowedSet = new HashSet<ThingDef>(m.allowed);
+                    m.restricted = Mats.Restricted(m.lineInfo, allowedSet, d => defF == null || defF.Allows(d));
+                    // one line with nothing allowed (every vegetable off) blocks the bill as much as an empty filter: red "None"
+                    if (m.lines.Any(l => !l.Overlaps(allowedSet))) m.none = true;
+                }
             }
             catch (Exception ex) { Log.WarningOnce("[BillOrganizer] Could not read the materials of a bill: " + ex.Message, 0x0B110010); }
             return m;
@@ -124,8 +134,11 @@ namespace BillOrganizer
             int icons = 0;
             if (showAny) text = (m.isStuff ? "BO_MatAnyShort" : "BO_IngAnyShort").Translate();
             else if (m.none) text = "BO_MatNone".Translate();
-            else if (m.allowed.Count == 1) { icons = 1; text = m.allowed[0].LabelCap; }
-            else if (m.allowed.Count <= 3) icons = m.allowed.Count;
+            // 2+ ingredient lines: show what the narrowed line(s) allow (fine meal "only pork" = the pork icon, not "71 of 348")
+            List<ThingDef> shown = m.restricted != null && m.restricted.Count > 0 && m.restricted.Count <= 3 ? m.restricted : m.allowed;
+            if (showAny || m.none) { } // text already set above
+            else if (shown.Count == 1) { icons = 1; text = shown[0].LabelCap; }
+            else if (shown.Count <= 3) icons = shown.Count;
             else text = "BO_MatSome".Translate(m.allowed.Count, m.candidates);
 
             const float Ic = 18f, Pad = 5f;
@@ -145,21 +158,31 @@ namespace BillOrganizer
             float x = r.x + Pad;
             for (int i = 0; i < icons; i++)
             {
-                Widgets.ThingIcon(new Rect(x, r.y + (r.height - Ic) / 2f, Ic, Ic), m.allowed[i]);
+                Widgets.ThingIcon(new Rect(x, r.y + (r.height - Ic) / 2f, Ic, Ic), shown[i]);
                 x += Ic + 2f;
             }
             if (text != null) Ui.TextFit(new Rect(x, r.y, r.xMax - x - Pad + 2f, r.height), text, tc);
 
             var tip = new System.Text.StringBuilder();
             tip.Append((m.isStuff ? "BO_MatTipHead" : "BO_IngTipHead").Translate());
-            foreach (ThingDef d in m.allowed.Take(12))
+            bool byLine = !m.isStuff && m.lineInfo.Count > 1;
+            if (byLine)
             {
-                int have = Stock(map, d);
-                tip.Append("\n- ").Append(d.LabelCap);
-                if (have >= 0) tip.Append(" (").Append(have).Append(")");
+                ThingFilter defF = b.recipe.defaultIngredientFilter;
+                tip.Append('\n').Append(Mats.LinesTip(m.lineInfo, new HashSet<ThingDef>(m.allowed), d => defF == null || defF.Allows(d)));
             }
-            if (m.allowed.Count > 12) tip.Append("\n...");
+            else
+            {
+                foreach (ThingDef d in m.allowed.Take(12))
+                {
+                    int have = Stock(map, d);
+                    tip.Append("\n- ").Append(d.LabelCap);
+                    if (have >= 0) tip.Append(" (").Append(have).Append(")");
+                }
+                if (m.allowed.Count > 12) tip.Append("\n+").Append(m.allowed.Count - 12);
+            }
             if (clickable) tip.Append("\n\n").Append("BO_MatClickTip".Translate());
+            if (byLine) tip.Append("\n\n").Append("BO_IngLinesTip".Translate());
             if (!Ui.PopupOpen) TooltipHandler.TipRegion(r, tip.ToString());
             // right click first: Widgets.ButtonInvisible answers every mouse button
             if (clickable && Mats.RightClicked(r)) OpenPicker(b, m, map, true);

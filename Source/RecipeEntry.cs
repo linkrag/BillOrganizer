@@ -622,16 +622,20 @@ namespace BillOrganizer
         /// The ingredient lines as sets of choices, when the choices are ingredients and 2+ lines offer them (fine meal: meat + plants);
         /// null otherwise. The picker uses it so one pick narrows only its own line.
         /// </summary>
-        public List<HashSet<ThingDef>> ChoiceLines()
+        public List<HashSet<ThingDef>> ChoiceLines() => ChoiceLineInfo()?.Select(l => l.defs).ToList();
+
+        /// <summary>Same lines with their name ("Protein", "Vegetarian": the ingredient filter summary, as in Requirements).</summary>
+        public List<ChoiceLine> ChoiceLineInfo()
         {
             if (ChoicesAreStuff) return null;
             HashSet<ThingDef> c = ChoiceSet;
-            var lines = new List<HashSet<ThingDef>>();
+            var lines = new List<ChoiceLine>();
             foreach (IngInfo i in ings)
             {
                 if (i.ing == null || i.ing.IsFixedIngredient) continue;
-                var l = new HashSet<ThingDef>(i.defs.Where(c.Contains));
-                if (l.Count > 0) lines.Add(l);
+                var l = new ChoiceLine { label = i.ing.filter?.Summary ?? "" };
+                foreach (ThingDef d in i.defs) if (c.Contains(d)) l.defs.Add(d);
+                if (l.defs.Count > 0) lines.Add(l);
             }
             return lines.Count > 1 ? lines : null;
         }

@@ -232,13 +232,29 @@ namespace BillOrganizer
                 bool stuff = e.ChoicesAreStuff;
                 Ui.Text_(new Rect(0f, y, 80f, 24f), (stuff ? "BO_Material" : "BO_IngRow").Translate(), Ui.Dim);
                 var btn = new Rect(84f, y, w - 84f, 24f);
-                string cur = opts.stuffs == null ? (stuff ? "BO_MatAny" : "BO_IngAny").Translate().ToString() : Mats.Label(opts.stuffs);
+                string any = (stuff ? "BO_MatAny" : "BO_IngAny").Translate();
+                string cur = opts.stuffs == null ? any : Mats.Label(opts.stuffs);
                 string tip = (stuff ? "BO_MaterialTip" : "BO_IngTip").Translate();
-                if (opts.stuffs != null && opts.stuffs.Count > 2) tip = string.Join(", ", opts.stuffs.Select(s => s.LabelCap.ToString())) + "\n\n" + tip;
+                List<ChoiceLine> lines = e.ChoiceLineInfo();
+                bool blocked = opts.stuffs != null && opts.stuffs.Count == 0; // nothing allowed: the bill can never start
+                if (lines != null)
+                {
+                    // fine meal: "Pork" (only the meat line is narrowed), not "Pork + 70"; the tip says what each line allows
+                    var allowed = opts.stuffs != null ? new HashSet<ThingDef>(opts.stuffs) : new HashSet<ThingDef>(choices);
+                    if (opts.stuffs != null)
+                    {
+                        // one line with nothing allowed (every vegetable off) blocks the bill too: "None", never "Any"
+                        blocked |= lines.Any(l => !l.defs.Any(allowed.Contains));
+                        List<ThingDef> restricted = Mats.Restricted(lines, allowed, _ => true);
+                        cur = blocked ? Mats.Label(new List<ThingDef>()) : restricted.Count > 0 ? Mats.Label(restricted) : any;
+                    }
+                    tip = Mats.LinesTip(lines, allowed, _ => true) + "\n\n" + tip + "\n\n" + "BO_IngLinesTip".Translate();
+                }
+                else if (opts.stuffs != null && opts.stuffs.Count > 2) tip = Mats.List(opts.stuffs) + "\n\n" + tip;
                 // right click first: the chip's button answers every mouse button
                 if (Mats.RightClicked(btn)) OpenChoicePicker(e, choices, true);
                 else if (Ui.Chip(btn, cur.Truncate(btn.width - 30f), opts.stuffs != null, tip)) OpenChoicePicker(e, choices, false);
-                if (opts.stuffs != null && opts.stuffs.Count == 0) { GUI.color = Ui.Bad; Widgets.DrawBox(btn, 1); GUI.color = Color.white; } // "none": red outline + label
+                if (blocked) { GUI.color = Ui.Bad; Widgets.DrawBox(btn, 1); GUI.color = Color.white; } // "none": red outline + label
                 Ui.Glyph(new Rect(btn.xMax - 18f, btn.y + 6f, 12f, 12f), Tex.ArrowD, Ui.Dim); // it opens a list
                 y += 28f;
             }
@@ -574,6 +590,9 @@ namespace BillOrganizer
             }
             if (e.materials.Count > shownRows) { Ui.Text_(new Rect(0f, y, w, 18f), "BO_MoreMaterials".Translate(e.materials.Count - shownRows), Ui.Faint); y += 20f; }
             Ui.Text_(new Rect(0f, y, w, 18f), "BO_BestInStockHint".Translate(), Ui.Faint);
+            y += 18f;
+            Ui.TextFit(new Rect(0f, y, w, 18f), "BO_MatTableHint".Translate(), Ui.Faint); // the click / Ctrl+click of the rows, not only in their tip
+            TooltipHandler.TipRegion(new Rect(0f, y, w, 18f), "BO_MatRowClickTip".Translate());
             return y + 24f;
         }
 

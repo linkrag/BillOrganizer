@@ -8,9 +8,55 @@ using Verse.Sound;
 
 namespace BillOrganizer
 {
+    /// <summary>One ingredient line of a recipe that offers a choice (fine meal: "Protein", "Vegetarian") and the choices it takes.</summary>
+    public class ChoiceLine
+    {
+        public string label;
+        public HashSet<ThingDef> defs = new HashSet<ThingDef>();
+    }
+
     /// <summary>Material / ingredient choice shared by the recipe detail and the queue card: labels, normalisation, right-click helper.</summary>
     public static class Mats
     {
+        /// <summary>"Pork, Celery, Rice +12": at most <paramref name="cap"/> names, the rest as a count (long lists filled the screen).</summary>
+        public static string List(IEnumerable<ThingDef> defs, int cap = 10)
+        {
+            List<ThingDef> l = defs.ToList();
+            string s = string.Join(", ", l.Take(cap).Select(d => d.LabelCap.ToString()));
+            return l.Count > cap ? s + " +" + (l.Count - cap) : s;
+        }
+
+        /// <summary>
+        /// What the lines restrict: the allowed choices of every line that does NOT allow exactly its default (fine meal with only pork
+        /// in the meat line and every vegetable: [Pork]). Empty when every line is at its default.
+        /// </summary>
+        public static List<ThingDef> Restricted(List<ChoiceLine> lines, ICollection<ThingDef> allowed, Func<ThingDef, bool> isDefault)
+        {
+            var res = new List<ThingDef>();
+            foreach (ChoiceLine l in lines)
+            {
+                bool atDefault = l.defs.All(d => allowed.Contains(d) == isDefault(d));
+                if (atDefault) continue;
+                foreach (ThingDef d in l.defs) if (allowed.Contains(d) && !res.Contains(d)) res.Add(d);
+            }
+            return res;
+        }
+
+        /// <summary>One line per ingredient line: "Protein: Pork" / "Vegetarian: any (default)" / "...: none".</summary>
+        public static string LinesTip(List<ChoiceLine> lines, ICollection<ThingDef> allowed, Func<ThingDef, bool> isDefault)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (ChoiceLine l in lines)
+            {
+                List<ThingDef> on = l.defs.Where(allowed.Contains).ToList();
+                bool atDefault = l.defs.All(d => allowed.Contains(d) == isDefault(d));
+                string v = atDefault ? "BO_IngLineAny".Translate().ToString() : on.Count == 0 ? "BO_MatNone".Translate().ToString() : List(on);
+                if (sb.Length > 0) sb.Append('\n');
+                sb.Append(l.label.CapitalizeFirst()).Append(": ").Append(v);
+            }
+            return sb.ToString();
+        }
+
         /// <summary>"Any", "None", "Steel", "Steel, Plasteel" or "Steel + 2". <paramref name="picked"/> null = any.</summary>
         public static string Label(List<ThingDef> picked)
         {
@@ -188,6 +234,7 @@ namespace BillOrganizer
             int picked = candidates.Count(set.Contains);
             string head = multi ? title + " (" + picked + "/" + candidates.Count + ")" : title;
             Ui.Text_(new Rect(0f, 0f, inRect.width, HeadH - 2f), head, multi && picked == 0 ? Ui.Bad : Ui.Dim);
+            if (lines != null) TooltipHandler.TipRegion(new Rect(0f, 0f, inRect.width, HeadH - 2f), "BO_IngLinesTip".Translate());
             float y = HeadH;
 
             if (searchable)
