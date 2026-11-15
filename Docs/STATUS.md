@@ -2,6 +2,11 @@
 
 Compila em 1.6 e 1.7 (3/nov/2026). **Nada foi testado no jogo ainda**; o visual em especial só se valida com screenshot do usuário.
 
+## Confirmações finais de 15/nov (5 prints + log lido por mim)
+- **Confirmado**: nome automático com a opção ligada ("Make heavy mace (Steel)") e a tooltip nova da opção; tooltip do chip citando Ctrl+clique e as linhas; ícone do porco no cartão; linha vazia = "No material allowed" vermelho; dica visível e Ctrl+clique na tabela (relato do usuário: OK).
+- **`Player.log` (sessão 17:40, 1.7.5005)**: nenhum bloco ERROR/WARN com `BillOrganizer` na pilha (varredura por bloco em Python; os 95 ERROR do log são de outros mods); só a linha INFO do "Until X".
+- **Ainda sem print**: Ctrl+clique dentro da caixinha (modo de um item -> caixas sem fechar) e a tooltip do "Escolher vários..."; 1.6 nunca testada nesta rodada.
+
 ## Ctrl+clique na lista da caixinha + log lido por mim (15/nov/2026, mesma 1.4.0) - instalado (1.6 e 1.7), **NÃO testado no jogo**
 - **Confirmado (5 prints)**: cartão "Cook fine meal" com o ícone do porco (rótulo por linha); tooltip por linha no cartão da sobremesa ("Raw fruits: ... +10 / Animal products: ... +55 / Condiments: any (default)" + explicação das linhas); linha vazia = "No material allowed" vermelho no cartão (MEAT 1/115, resto 0); lista de materiais do machado com grupos RAW RESOURCES/STONE BLOCKS; dica visível embaixo da tabela de materiais e Ctrl+clique na tabela (4 linhas marcadas).
 - Relato: "Ctrl+clique parou de funcionar na tabela da esquerda, só funciona na da direita" (print: caixinha do cartão no modo de um item, aberta pelo clique esquerdo). A lista da caixinha nunca teve Ctrl+clique (o clique escolhe um e fecha). **Feito**: no modo de um item, Ctrl+clique numa linha soma/tira o item e troca para o modo vários sem fechar (vindo de "Qualquer", começa só com ele, na linha dele, igual à tabela). Tooltip no botão "Escolher vários..." (`BO_MatMultiTip`, registrada direto: o `Ui.Chip` esconde dicas com a caixinha aberta) e tooltips do chip citando o Ctrl.
