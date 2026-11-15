@@ -333,11 +333,17 @@ namespace BillOrganizer
             float cw = Verse.Text.CalcSize(cnt).x + 4f;
             Ui.TextFit(new Rect(x, row.y, row.xMax - x - cw - 4f, RowH), (g.NullOrEmpty() ? "BO_MatOtherGroup".Translate().ToString() : g).ToUpperInvariant(), Ui.Accent);
             Ui.Text_(new Rect(row.xMax - cw - 2f, row.y, cw, RowH), cnt, Ui.Faint, TextAnchor.MiddleRight);
-            if (multi && Widgets.ButtonInvisible(row))
+            if (multi)
             {
-                if (on == members.Count) set.ExceptWith(members); else set.UnionWith(members);
-                SoundDefOf.Tick_Tiny.PlayOneShotOnCamera();
-                Changed();
+                // paintable like the rows (vanilla filter tree): a click or a drag across the header sets the whole group. Partial
+                // counts as "off", so a click on a partial group allows all of it, as before. The arrow area is left to the collapse
+                bool all = on == members.Count, v = all;
+                Widgets.ToggleInvisibleDraggable(new Rect(row.x + 20f, row.y, row.width - 20f, RowH), ref v, true, true);
+                if (v != all)
+                {
+                    if (v) set.UnionWith(members); else set.ExceptWith(members);
+                    Changed();
+                }
             }
         }
 
@@ -365,14 +371,21 @@ namespace BillOrganizer
             float cw = count.Length > 0 ? Verse.Text.CalcSize(count).x + 4f : 0f;
             Ui.TextFit(new Rect(x, row.y, row.xMax - x - cw - 4f, RowH), d.LabelCap, !multi || on ? Color.white : Ui.Dim);
             if (cw > 0f) Ui.Text_(new Rect(row.xMax - cw - 2f, row.y, cw, RowH), count, have > 0 ? Ui.Dim : Ui.Faint, TextAnchor.MiddleRight);
-            if (!Widgets.ButtonInvisible(row)) return;
             if (multi)
             {
-                if (on) set.Remove(d); else set.Add(d);
-                (on ? SoundDefOf.Checkbox_TurnedOff : SoundDefOf.Checkbox_TurnedOn).PlayOneShotOnCamera();
-                Changed();
+                // the vanilla paintable toggle (same as the game's filter tree): click flips it, press and drag "paints" the new state
+                // over every row the mouse crosses; it plays the checkbox sounds and draws the box at the cursor while painting
+                bool v = on;
+                Widgets.ToggleInvisibleDraggable(row, ref v, true, true);
+                if (v != on)
+                {
+                    if (v) set.Add(d); else set.Remove(d);
+                    Changed();
+                }
+                return;
             }
-            else if (Event.current.control)
+            if (!Widgets.ButtonInvisible(row)) return;
+            if (Event.current.control)
             {
                 // Ctrl+click (same as the detail's materials table): add / remove this one and stay open in the multi mode. From "any",
                 // it starts with only this one (in its line), like the table does

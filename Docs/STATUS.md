@@ -2,6 +2,11 @@
 
 Compila em 1.6 e 1.7 (3/nov/2026). **Nada foi testado no jogo ainda**; o visual em especial só se valida com screenshot do usuário.
 
+## Arrastar para marcar/desmarcar no modo vários (15/nov/2026, mesma 1.4.0) - instalado (1.6 e 1.7), **NÃO testado no jogo**
+- Pedido do usuário: clicar numa caixa e arrastar não "pintava" as outras com o mesmo estado, como o vanilla faz (árvore de filtro do jogo).
+- **Feito**: no modo vários, as linhas e os cabeçalhos de grupo usam o toggle "pintável" do próprio jogo (`Widgets.ToggleInvisibleDraggable(rect, ref v, true, paintable: true)`, existe na 1.6 e na 1.7 com a mesma assinatura; verificado no descompilado da 1.7 e na referência da 1.6). Clique troca; apertar e arrastar aplica o novo estado a toda linha por onde o mouse passa; o jogo toca o som da caixa e desenha a caixa no cursor enquanto pinta (`Widgets.WidgetsOnGUI` encerra a pintura ao soltar). Cabeçalho: área sem a seta (a seta continua recolhendo); clique/arrasto no cabeçalho marca ou desmarca o grupo inteiro (parcial conta como desmarcado, então um clique libera tudo, como antes). O modo de um item não muda (clique escolhe, Ctrl+clique soma).
+- **A testar**: modo vários da grelha: marcar Porco e arrastar para baixo marca as carnes seguintes; desmarcar uma e arrastar desmarca; arrastar sobre cabeçalhos aplica ao grupo; a seta continua só recolhendo; o cursor mostra a caixa enquanto arrasta.
+
 ## Confirmações finais de 15/nov (5 prints + log lido por mim)
 - **Confirmado**: nome automático com a opção ligada ("Make heavy mace (Steel)") e a tooltip nova da opção; tooltip do chip citando Ctrl+clique e as linhas; ícone do porco no cartão; linha vazia = "No material allowed" vermelho; dica visível e Ctrl+clique na tabela (relato do usuário: OK).
 - **`Player.log` (sessão 17:40, 1.7.5005)**: nenhum bloco ERROR/WARN com `BillOrganizer` na pilha (varredura por bloco em Python; os 95 ERROR do log são de outros mods); só a linha INFO do "Until X".

@@ -59,7 +59,7 @@
 [h2]Changelog[/h2]
 [b]1.4.0[/b] (2026-11-15)
 [list]
-[*]New: several materials per bill without the vanilla dialog. Click the material button for a compact list with stock; right click (or "Pick several...") for a checklist with All / None / Default.
+[*]New: several materials per bill without the vanilla dialog. Click the material button for a compact list with stock; right click (or "Pick several...") for a checklist with All / None / Default; drag over the boxes to set many at once.
 [*]Meals, drugs and other bills choose their ingredients the same way, with search and collapsible category groups for long lists.
 [*]Ctrl+click in the details' materials list adds or removes one. "Can make" counts all allowed choices.
 [/list]
