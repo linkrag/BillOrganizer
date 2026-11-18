@@ -558,7 +558,7 @@ namespace BillOrganizer
                     {
                         // never below one batch of this recipe; a value we set is one batch of this recipe, the player's value is kept
                         bp.repeatMode = BillRepeatModeDefOf.TargetCount;
-                        SetTarget(bp, o.qtyAuto ? TargetStep : Mathf.Max(o.qty, TargetStep));
+                        SetTarget(bp, o.qtyAuto ? TargetStep : SnapTarget(o.qty, TargetStep)); // whole batches, never below one
                     }
                     else if (o.mode == 3) bp.repeatMode = BillRepeatModeDefOf.Forever;
                 }

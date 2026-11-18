@@ -59,6 +59,9 @@ namespace BillOrganizer
             public int cfgMode, cfgQty = 1;
             /// <summary>cfgQty was set by us (one batch of the last recipe), not by the player: the next recipe may replace it.</summary>
             public bool cfgAuto = true;
+            /// <summary>Key of the recipe the "until X" value belongs to (session only, never saved). Items of one recipe mean nothing for
+            /// another: another recipe, or the first one after loading, starts at one batch of its own.</summary>
+            public string cfgFor;
         }
 
         // ------------------------------------------------------------ open
@@ -216,7 +219,7 @@ namespace BillOrganizer
                 Messages.Message("BO_StackFull".Translate(), MessageTypeDefOf.RejectInput, false);
                 return;
             }
-            var o = new AddOptions { mode = memo.cfgMode, qty = memo.cfgQty, qtyAuto = memo.cfgAuto, times = detail.opts.times, stuffs = detail.stuffFor == selected ? detail.opts.stuffs : null };
+            var o = new AddOptions { mode = memo.cfgMode, qty = memo.cfgQty, qtyAuto = memo.cfgAuto || memo.cfgFor != selected.key, times = detail.opts.times, stuffs = detail.stuffFor == selected ? detail.opts.stuffs : null };
             int n = selected.AddBill(stack, o);
             SoundDefOf.Click.PlayOneShotOnCamera();
             flash = (n > 1 ? "BO_AddedN".Translate(n, selected.label) : "BO_Added".Translate(selected.label)); flashUntil = Time.realtimeSinceStartup + 2f;

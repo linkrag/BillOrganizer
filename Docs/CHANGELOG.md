@@ -2,6 +2,9 @@
 
 Versioning: SemVer. 1.0.0 = first Steam Workshop publication (2026-11-07). MINOR = new feature, PATCH = fixes/tweaks. Before each Workshop upload, bump `<modVersion>` in `About/About.xml`, this file and the Changelog section of `Docs/WORKSHOP_DESCRIPTION.txt` together (player-facing text, English).
 
+## 1.4.1 (2026-11-18)
+- Fixed: "Until X" in the recipe details kept the target of the previous recipe (e.g. 200 from ammo made a x4 potion bill start at 200). Every recipe now starts at one batch of its own, and the presets and -/+ go from there.
+
 ## 1.4.0 (2026-11-15)
 - New: allow several materials in a bill without opening the vanilla dialog. Right click the material button (recipe details or a queue card) for a checklist with your stock, plus All / None / Default.
 - The material button opens a compact list with stock (replaces the long menu): click one to pick it, or "Pick several..." to switch to the checklist.

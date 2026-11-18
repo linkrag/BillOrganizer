@@ -140,18 +140,27 @@ namespace BillOrganizer
             return -1;
         }
 
-        /// <summary>"Until X" starts at one batch: 200 cartridges, not 1. Only raises a value below the batch or replaces our own.</summary>
+        /// <summary>
+        /// "Until X" starts at one batch of the shown recipe (200 cartridges, 4 potions), and -/+ / presets go from there. The value is
+        /// kept only while it belongs to this recipe (memo.cfgFor): a target chosen for ammo or a meal (200) used to carry over to the
+        /// next recipe and stuck there whenever it was a multiple of its batch (200 mana potions).
+        /// </summary>
         void ApplyBatchTarget(RecipeEntry e)
         {
+            bool same = memo.cfgFor == e.key;
+            memo.cfgFor = e.key;
             if (memo.cfgMode != 2) return;
             int b = e.TargetStep;
-            if (memo.cfgAuto || memo.cfgQty < b) { memo.cfgQty = b; memo.cfgAuto = true; }
-            else if (memo.cfgQty % b != 0) memo.cfgQty = RecipeEntry.SnapTarget(memo.cfgQty, b); // carried over from another recipe: whole batches of this one
+            if (same && !memo.cfgAuto && memo.cfgQty >= b) { if (memo.cfgQty % b != 0) memo.cfgQty = RecipeEntry.SnapTarget(memo.cfgQty, b); return; }
+            memo.cfgQty = b;
+            memo.cfgAuto = true;
         }
 
         float DrawOptions(RecipeEntry e, float w, float y)
         {
             if (stuffFor != e) { stuffFor = e; opts.stuffs = null; ApplyBatchTarget(e); qtyMark = MarkFor(memo.cfgQty, QtyUnit(e, memo.cfgMode)); }
+            // the compact tab and the recipe window share the bench's memo: a value the other one set for another recipe is not ours
+            else if (memo.cfgFor != e.key) { ApplyBatchTarget(e); qtyMark = MarkFor(memo.cfgQty, QtyUnit(e, memo.cfgMode)); }
             y = SectionHeader(w, y, "BO_SecBillOptions".Translate());
             string[] modes = { "BO_ModeDefault", "BO_ModeCount", "BO_ModeTarget", "BO_ModeForever" };
             float x = 0f;
