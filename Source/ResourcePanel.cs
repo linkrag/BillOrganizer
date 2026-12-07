@@ -33,7 +33,9 @@ namespace BillOrganizer
                     return;
                 }
                 h.Patch(thingDef, prefix: new HarmonyMethod(typeof(ResourcePanel), nameof(RowPrefix)), postfix: new HarmonyMethod(typeof(ResourcePanel), nameof(RowPostfix)));
-                h.Patch(onGui, prefix: new HarmonyMethod(typeof(ResourceList), nameof(ResourceList.Prefix)) { priority = Priority.Last },
+                // Priority.First: Harmony skips a bool prefix once an earlier one returned false, so whoever runs first owns the readout.
+                // Ours yields (returns true) in automatic mode when another mod replaces it (ReadoutConflict); "always" hides the other list.
+                h.Patch(onGui, prefix: new HarmonyMethod(typeof(ResourceList), nameof(ResourceList.Prefix)) { priority = Priority.First },
                     postfix: new HarmonyMethod(typeof(ResourcePanel), nameof(PanelPostfix)));
             }
             catch (Exception e) { Log.Warning("[BillOrganizer] Could not patch the resource readout: " + e.Message); }

@@ -287,7 +287,7 @@ namespace BillOrganizer
             string other = ReadoutConflict.Owner;
             if (other != null && Settings.resListMode != 2)
             {
-                GUI.color = Settings.resListMode == 0 ? Color.gray : new Color(1f, 0.6f, 0.3f);
+                GUI.color = Color.gray;
                 l.Label((Settings.resListMode == 0 ? "BO_ResConflictAuto" : "BO_ResConflictAlways").Translate(other));
                 GUI.color = Color.white;
             }
