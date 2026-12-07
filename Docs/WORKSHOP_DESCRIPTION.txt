@@ -47,16 +47,21 @@
 [*][b]Combat Extended[/b] (optional): armor in mm RHA / MPa, ammo stats and the weapons that use each round.
 [*][b]Nice Bill Tab[/b]: use the "Recipes" button on any workbench while its tab replacement is on.
 [*][b]Dubs Mint Menus[/b]: works alongside.
+[*][b]Resource Readout+[/b] (or any mod that replaces the resource list): our list steps aside automatically.
 [*]Small benches keep the vanilla menu (threshold in mod settings). The extras (compact tab, linked benches, task force, baby column, resource list) can each be turned off in the mod settings.
 [/list]
 
 [b]Requires:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
 [b]Load order:[/b] after Harmony and the mods above (sorted automatically).
 [b]Versions:[/b] RimWorld 1.6 and 1.7
-[b]Mod version:[/b] 1.4.1 (2026-11-18), see the changelog below.
+[b]Mod version:[/b] 1.4.2 (2026-12-07), see the changelog below.
 [b]Languages:[/b] English, Portuguese (Brazil)
 
 [h2]Changelog[/h2]
+[b]1.4.2[/b] (2026-12-07)
+[list]
+[*]The resource list and pinned panel step aside when another mod (e.g. Resource Readout+) replaces the resource list. Option: Automatic / Always / Off.
+[/list]
 [b]1.4.1[/b] (2026-11-18)
 [list]
 [*]Fixed: "Until X" kept the previous recipe's target (200 from ammo on a x4 potion). Every recipe starts at one batch of its own.
@@ -70,8 +75,7 @@
 [b]1.3.1[/b] (2026-11-15)
 [list]
 [*]Fixed: operations (e.g. peg leg) added from a colonist's Operations tab opened the recipe window and made a bill without a body part: the doctor used up the ingredients but no surgery happened.
-[*]Operations now always use the vanilla menu, where you pick the body part (left/right leg...). Colonists, animals and mechs.
-[*]Broken operation bills in existing saves are removed on load, with a message.
+[*]Operations now always use the vanilla menu (pick the body part); broken bills in saves are removed on load.
 [/list]
 [b]1.3.0[/b] (2026-11-13)
 [list]

@@ -2,6 +2,11 @@
 
 Compila em 1.6 e 1.7 (3/nov/2026). **Nada foi testado no jogo ainda**; o visual em especial só se valida com screenshot do usuário.
 
+## 1.4.2: compat com Resource Readout+ e qualquer mod que troque a lista de recursos (7/dez/2026) - instalado (1.6 e 1.7), **NÃO testado no jogo**
+- Pedido da Oficina: compat com Resource Readout+ (`cruesoe.resourcereadoutplus`, ativo no jogo do usuário). Decompilado: ele tem prefix em `ResourceReadout.ResourceReadoutOnGUI` que desenha a lista dele e devolve false, igual ao nosso `ResourceList.Prefix`; o nosso (`Priority.Last`) rodava depois e desenhava por cima. O painel de fixados (x=130) também caía em cima dele. Conclusão pela leitura do código, não reproduzido no jogo.
+- **Feito**: `ReadoutConflict.cs` (detecção genérica: prefix ou transpiler de outro dono Harmony nesse método, calculada uma vez sob demanda; nome do mod pela assembly do patch; no modo dev loga o resultado). Opção `resListMode` 0 Automático / 1 Sempre esta / 2 Desligada (migra do bool `resList`: desligada = 2). `ResourceList.Active` respeita o modo e o conflito; `PanelPostfix` não desenha com conflito. Opções: 3 botões, aviso com o nome do mod detectado, painel de fixados em cinza com o motivo. Nos mods instalados do usuário só o RR+ mexe nesse método (busca nas DLLs da Oficina).
+- **A testar** (com RR+ ativo): Automático = só a lista dele, sem painel nosso por cima, opções mostram "Resource Readout+"; Sempre = aviso nas opções (sobreposição esperada); Desligada = só a dele. Sem RR+: nossa lista igual a antes. Save com a lista desligada abre em "Desligada". `Player.log` no modo dev: linha "Resource readout replaced by another mod: Resource Readout+".
+
 ## 1.4.1: "Até X" começa em 1 lote da receita mostrada (18/nov/2026) - instalado (1.6 e 1.7), **NÃO testado no jogo**
 - Relato do usuário (print): "Make Mana Potion x4" (RimWorld of Magic) abria em "Até X" com meta 200 e o preset 200 marcado; a tarefa nasceu 0/200.
 - **Causa**: a meta do painel fica no memo da bancada e passava de uma receita para a outra. Um valor do jogador (preset, -/+, Máx, de outra receita ou da sessão anterior, já que o memo é salvo) só era trocado se fosse menor que o lote ou fora do múltiplo; 200 é múltiplo de 4, então ficava.

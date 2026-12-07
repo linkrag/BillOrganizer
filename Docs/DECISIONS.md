@@ -150,3 +150,10 @@ O pedido do usuário é não mostrar item bloqueado ou que não existe mais. Por
 - SemVer. 1.0.0 = 1ª publicação na Oficina (7/nov/2026). MINOR = recurso novo, PATCH = só correção ou ajuste. Uma versão por dia com mudança visível (não sabemos quais dias foram enviados à Oficina; a próxima subida leva tudo).
 - Fonte da verdade: `Docs/CHANGELOG.md` (inglês, texto de jogador, sem nomes internos nem "não testado"). Antes de cada "Atualizar na Oficina": subir `<modVersion>` no `About.xml`, o `CHANGELOG.md` e a seção Changelog da `WORKSHOP_DESCRIPTION.txt` juntos, à mão. A descrição precisa ficar abaixo de 8000 caracteres.
 - **Cirurgia fica no menu vanilla** (15/nov/2026, escolha do usuário: "hotfix agora + janela depois"): o picker nunca abre para `billGiver is Pawn` e o `Build` pula `IsSurgery`. O vanilla gera uma opção por parte do corpo e cria a `Bill_Medical` certa. Uma janela de cirurgia própria fica em `IDEAS.md`.
+
+## Outra lista de recursos: sair da frente sozinho (7/dez/2026)
+- Pedido da Oficina (Resource Readout+). Escolha do usuário: **detecção genérica + opção de 3 estados** (Automático / Sempre esta / Desligada), em vez de checar só o packageId do RR+ ou de um toggle liga/desliga.
+- Por quê: um toggle simples não resolve, o RR+ sempre desenha (não tem como desligar), então ligar o nosso por cima só sobrepõe; e checar o packageId não pega mods parecidos que apareçam depois.
+- Como: `Harmony.GetPatchInfo` em `ResourceReadout.ResourceReadoutOnGUI`; prefix ou transpiler de outro dono = lista substituída. Postfix não conta (só desenha ao lado). Calculado sob demanda, não no `TryPatch` (mods carregados depois de nós ainda não aplicaram os patches nessa hora).
+- Risco aceito: falso positivo (um prefix que só ajusta algo sem trocar a lista). Por isso o "Sempre esta". Nos mods do usuário, só o RR+ toca nesse método.
+- O painel de fixados some com conflito, em qualquer modo que não seja a nossa lista ativa: ficaria por cima da lista do outro. O Ctrl+clique no readout vanilla (`RowPostfix`) fica: só roda se alguém desenhar pela `Listing_ResourceReadout`.

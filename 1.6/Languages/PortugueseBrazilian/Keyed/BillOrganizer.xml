@@ -267,8 +267,17 @@
 	<BO_ResSortTip>Ordena a lista de recursos: por categoria (seções recolhíveis), por quantidade ou por nome.</BO_ResSortTip>
 	<BO_ResFoldTip>Recolhe ou expande todas as categorias.</BO_ResFoldTip>
 	<BO_PinAdd>Fixar</BO_PinAdd>
-	<BO_SetResList>Lista de recursos organizada à esquerda (nomes, ordem, categorias, busca)</BO_SetResList>
-	<BO_SetResListTip>Troca a lista de ícone + número por uma com nomes, ordenação, categorias recolhíveis e busca. Ctrl+clique fixa um recurso no topo. Desligado = lista do jogo.</BO_SetResListTip>
+	<BO_SetResList>Lista de recursos organizada à esquerda (nomes, ordem, categorias, busca):</BO_SetResList>
+	<BO_SetResListTip>Troca a lista de ícone + número por uma com nomes, ordenação, categorias recolhíveis e busca. Ctrl+clique fixa um recurso no topo.</BO_SetResListTip>
+	<BO_ResModeAuto>Automático</BO_ResModeAuto>
+	<BO_ResModeAutoTip>Usa esta lista, a não ser que outro mod já substitua a lista de recursos (por exemplo o Resource Readout+). Nesse caso fica a lista dele e esta não aparece.</BO_ResModeAutoTip>
+	<BO_ResModeAlways>Sempre esta</BO_ResModeAlways>
+	<BO_ResModeAlwaysTip>Sempre desenha esta lista, mesmo quando outro mod também substitui a lista de recursos. As duas podem se sobrepor.</BO_ResModeAlwaysTip>
+	<BO_ResModeOff>Desligada</BO_ResModeOff>
+	<BO_ResModeOffTip>Não desenha esta lista: fica a lista do jogo (ou a de outro mod).</BO_ResModeOffTip>
+	<BO_ResConflictAuto>Outro mod já substitui a lista de recursos: {0}. Usando a dele.</BO_ResConflictAuto>
+	<BO_ResConflictAlways>{0} também desenha uma lista de recursos: as duas vão se sobrepor.</BO_ResConflictAlways>
+	<BO_ResConflictPin>Desligado enquanto {0} substitui a lista de recursos (o painel ficaria por cima dela).</BO_ResConflictPin>
 	<BO_SetResListW>Largura da lista de recursos: {0}</BO_SetResListW>
 	<BO_SetResSort>Ordem da lista de recursos:</BO_SetResSort>
 	<BO_BenchPrio>Prioridade</BO_BenchPrio>

@@ -74,7 +74,7 @@ namespace BillOrganizer
             try
             {
                 BillOrganizerSettings s = BillOrganizerMod.Settings;
-                if (!s.pinPanel || s.pinnedRes.Count == 0 || ResourceList.Active) return; // the new list has its own pinned section
+                if (!s.pinPanel || s.pinnedRes.Count == 0 || ResourceList.Active || ReadoutConflict.Detected) return; // the new list has its own pinned section; another readout mod would sit under the panel
                 if (Event.current.type == EventType.Layout || Current.ProgramState != ProgramState.Playing || Find.MainTabsRoot.OpenTab == MainButtonDefOf.Menu) return;
                 Map map = Find.CurrentMap;
                 if (map == null) return;

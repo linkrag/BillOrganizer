@@ -32,7 +32,15 @@ namespace BillOrganizer
         static readonly Dictionary<ThingDef, string> groupOf = new Dictionary<ThingDef, string>();
         static readonly Dictionary<string, string> groupLabel = new Dictionary<string, string>();
 
-        public static bool Active => BillOrganizerMod.Settings.resList && !Failed;
+        public static bool Active
+        {
+            get
+            {
+                if (Failed) return false;
+                int mode = BillOrganizerMod.Settings.resListMode;
+                return mode == 1 || (mode == 0 && !ReadoutConflict.Detected); // automatic: step aside for another readout mod
+            }
+        }
 
         // ------------------------------------------------------------ entry (prefix of ResourceReadout.ResourceReadoutOnGUI)
 

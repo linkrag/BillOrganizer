@@ -15,7 +15,7 @@ Mod de RimWorld 1.6/1.7 (`linkrag.billorganizer`, autor Felipe). Troca o menu "A
 
 ## Dá para fazer N e recursos fixados
 - A lista e o detalhe mostram quantos lotes da receita os recursos guardados permitem (mesma contagem da lista de recursos à esquerda), o item que limita e o botão **Máx** para a quantidade; a coluna "Dá para fazer" ordena.
-- A lista de recursos à esquerda ganha nomes, busca, ordenação (categoria / quantidade / nome) e categorias recolhíveis; os fixados ficam numa seção no topo (opção liga/desliga).
+- A lista de recursos à esquerda ganha nomes, busca, ordenação (categoria / quantidade / nome) e categorias recolhíveis; os fixados ficam numa seção no topo. Opção Automático / Sempre esta / Desligada: no Automático ela sai da frente sozinha se outro mod já substituir a lista (ex.: Resource Readout+), junto com o painel de fixados.
 - **Clique** num recurso da lista à esquerda ou do painel de fixados seleciona a pilha no mapa e leva a câmera até ela; cliques seguidos passam pelas pilhas (a maior primeiro) e Shift+clique seleciona todas.
 - **Ctrl+clique** num recurso da lista à esquerda o fixa; o painel ao lado mostra o estoque, avisa abaixo do mínimo (botão direito) e lista as receitas que usam o recurso.
 
@@ -39,6 +39,7 @@ Mod de RimWorld 1.6/1.7 (`linkrag.billorganizer`, autor Felipe). Troca o menu "A
 ## Compatibilidade (verificada lendo os mods, 1.7)
 - **Nice Bill Tab**: o prefix dele em `ITab_Bills.FillTab` retorna `false` enquanto a troca da aba dele está ligada (caixinha no canto da aba), então o `DoListing` não roda e o "Adicionar tarefa" é dele. O botão "Receitas" da bancada funciona nesse caso. Desligando a troca do Nice, o "Adicionar tarefa" abre a nossa janela. Opções em Mod Settings.
 - **Dubs Mint Menus**: prefix void em `DoListing` (painel lateral); convive.
+- **Resource Readout+** (e qualquer mod que troque a lista de recursos): `ReadoutConflict` vê pelo Harmony se outro mod tem prefix/transpiler em `ResourceReadout.ResourceReadoutOnGUI`; no modo Automático a nossa lista e o painel de fixados não desenham.
 - Nice Health/Inventory/Plants/Research/Hediff Tab: não tocam em bills.
 - **CE** por reflexão (sem referência à DLL): dano/penetração/carregador por tipo de munição do `ammoSet`, penetração melee do `ToolCE`, armadura em mm RHA / MPa (chaves `CE_mmRHA`, `CE_MPa`), classe da munição (`AmmoDef.ammoClass`) e armas que a usam (`AmmoDef.Users`).
 

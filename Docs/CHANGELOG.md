@@ -2,6 +2,10 @@
 
 Versioning: SemVer. 1.0.0 = first Steam Workshop publication (2026-11-07). MINOR = new feature, PATCH = fixes/tweaks. Before each Workshop upload, bump `<modVersion>` in `About/About.xml`, this file and the Changelog section of `Docs/WORKSHOP_DESCRIPTION.txt` together (player-facing text, English).
 
+## 1.4.2 (2026-12-07)
+- Compatibility: when another mod already replaces the resource list on the left (e.g. Resource Readout+), the organized resource list and the pinned resources panel step aside instead of drawing on top of it. Detected automatically, for any such mod.
+- The resource list option is now Automatic / Always this one / Off; the settings show which mod was detected.
+
 ## 1.4.1 (2026-11-18)
 - Fixed: "Until X" in the recipe details kept the target of the previous recipe (e.g. 200 from ammo made a x4 potion bill start at 200). Every recipe now starts at one batch of its own, and the presets and -/+ go from there.
 

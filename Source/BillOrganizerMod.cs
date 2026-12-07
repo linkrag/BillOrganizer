@@ -63,7 +63,9 @@ namespace BillOrganizer
         /// <summary>Pinned resources panel next to the resource readout (Ctrl+click a resource to pin).</summary>
         public bool pinPanel = true, pinCollapsed;
         /// <summary>Own resource list on the left (names, sort, categories, search); resSort 0 category / 1 amount / 2 name.</summary>
-        public bool resList = true;
+        public bool resList = true; // pre-1.4.2 on/off; only read to migrate into resListMode
+        /// <summary>0 automatic (ours unless another mod already replaces the readout), 1 always ours, 2 off.</summary>
+        public int resListMode;
         public int resListW = 200, resSort;
         public List<string> resExpandedList = new List<string>();
         public HashSet<string> resExpanded = new HashSet<string>(); // categories left open; everything else starts collapsed
@@ -117,6 +119,8 @@ namespace BillOrganizer
             Scribe_Values.Look(ref pinPanel, "pinPanel", true);
             Scribe_Values.Look(ref pinCollapsed, "pinCollapsed", false);
             Scribe_Values.Look(ref resList, "resList", true);
+            Scribe_Values.Look(ref resListMode, "resListMode", -1);
+            if (resListMode < 0 || resListMode > 2) resListMode = resList ? 0 : 2;
             Scribe_Values.Look(ref resListW, "resListW", 200);
             Scribe_Values.Look(ref resSort, "resSort", 0);
             if (Scribe.mode == LoadSaveMode.Saving) resExpandedList = resExpanded.ToList();
@@ -275,8 +279,19 @@ namespace BillOrganizer
             l.CheckboxLabeled("BO_SetTaskForce".Translate(), ref Settings.taskForce, "BO_SetTaskForceTip".Translate());
 
             Section(l, "BO_SecResources");
-            l.CheckboxLabeled("BO_SetResList".Translate(), ref Settings.resList, "BO_SetResListTip".Translate());
-            if (Settings.resList)
+            l.Label("BO_SetResList".Translate(), tooltip: "BO_SetResListTip".Translate());
+            string[] modeKeys = { "BO_ResModeAuto", "BO_ResModeAlways", "BO_ResModeOff" };
+            for (int i = 0; i < modeKeys.Length; i++)
+                if (l.RadioButton(modeKeys[i].Translate(), Settings.resListMode == i, 16f, (modeKeys[i] + "Tip").Translate()))
+                    Settings.resListMode = i;
+            string other = ReadoutConflict.Owner;
+            if (other != null && Settings.resListMode != 2)
+            {
+                GUI.color = Settings.resListMode == 0 ? Color.gray : new Color(1f, 0.6f, 0.3f);
+                l.Label((Settings.resListMode == 0 ? "BO_ResConflictAuto" : "BO_ResConflictAlways").Translate(other));
+                GUI.color = Color.white;
+            }
+            if (ResourceList.Active)
             {
                 l.Label("BO_SetResListW".Translate(Settings.resListW));
                 Settings.resListW = Mathf.RoundToInt(l.Slider(Settings.resListW, 160, 420) / 10f) * 10;
@@ -285,7 +300,14 @@ namespace BillOrganizer
                 for (int i = 0; i < sortKeys.Length; i++)
                     if (l.RadioButton(sortKeys[i].Translate(), Settings.resSort == i, 16f, "BO_ResSortTip".Translate())) { Settings.resSort = i; ResourceList.MarkDirty(); }
             }
-            l.CheckboxLabeled("BO_SetPinPanel".Translate(), ref Settings.pinPanel, "BO_SetPinPanelTip".Translate());
+            if (other != null && !ResourceList.Active)
+            {
+                // greyed-out label instead of a checkbox: Listing_Standard has no disabled checkbox in both game versions
+                GUI.color = Color.gray;
+                l.Label("BO_SetPinPanel".Translate() + ": " + "BO_ResConflictPin".Translate(other));
+                GUI.color = Color.white;
+            }
+            else l.CheckboxLabeled("BO_SetPinPanel".Translate(), ref Settings.pinPanel, "BO_SetPinPanelTip".Translate());
 
             if (Event.current.type == EventType.Repaint) settingsH = Mathf.Max(l.CurHeight + 12f, inRect.height);
             l.End();

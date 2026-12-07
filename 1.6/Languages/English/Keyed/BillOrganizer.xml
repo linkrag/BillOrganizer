@@ -267,8 +267,17 @@
 	<BO_ResSortTip>Sort the resource list: by category (folding sections), by amount or by name.</BO_ResSortTip>
 	<BO_ResFoldTip>Fold or unfold every category.</BO_ResFoldTip>
 	<BO_PinAdd>Pin</BO_PinAdd>
-	<BO_SetResList>Organized resource list on the left (names, sort, categories, search)</BO_SetResList>
-	<BO_SetResListTip>Replaces the icon-and-number resource list with one that shows names, sorts, folds categories and has a search box. Ctrl+click pins a resource to the top. Off = vanilla list.</BO_SetResListTip>
+	<BO_SetResList>Organized resource list on the left (names, sort, categories, search):</BO_SetResList>
+	<BO_SetResListTip>Replaces the icon-and-number resource list with one that shows names, sorts, folds categories and has a search box. Ctrl+click pins a resource to the top.</BO_SetResListTip>
+	<BO_ResModeAuto>Automatic</BO_ResModeAuto>
+	<BO_ResModeAutoTip>Use this list, unless another mod already replaces the resource list (for example Resource Readout+). Then that mod's list is used and this one stays hidden.</BO_ResModeAutoTip>
+	<BO_ResModeAlways>Always this one</BO_ResModeAlways>
+	<BO_ResModeAlwaysTip>Always draw this list, even when another mod also replaces the resource list. Both lists may overlap.</BO_ResModeAlwaysTip>
+	<BO_ResModeOff>Off</BO_ResModeOff>
+	<BO_ResModeOffTip>Do not draw this list: the game's list (or another mod's) is used.</BO_ResModeOffTip>
+	<BO_ResConflictAuto>Another mod already replaces the resource list: {0}. Its list is used.</BO_ResConflictAuto>
+	<BO_ResConflictAlways>{0} also draws a resource list: the two lists will overlap.</BO_ResConflictAlways>
+	<BO_ResConflictPin>Off while {0} replaces the resource list (the panel would sit on top of it).</BO_ResConflictPin>
 	<BO_SetResListW>Resource list width: {0}</BO_SetResListW>
 	<BO_SetResSort>Resource list order:</BO_SetResSort>
 	<BO_BenchPrio>Priority</BO_BenchPrio>
