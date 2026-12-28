@@ -145,6 +145,8 @@
 	<BO_ModeForever>Forever</BO_ModeForever>
 	<BO_ModeForeverTip>Keeps making it while there are materials.</BO_ModeForeverTip>
 	<BO_Times>Copies</BO_Times>
+	<BO_ItemsTotal>= {0} items</BO_ItemsTotal>
+	<BO_ItemsTotalTip>{0} bill(s) x {1} craft(s) x {2} per craft = {3} items.\n\nCopies and "Do X times" count bills and crafts, so they step by 1. Only "Until X" counts items (it steps by one craft).</BO_ItemsTotalTip>
 	<BO_TimesTip>How many copies of this bill to add at once (up to the free space of the bill list).</BO_TimesTip>
 	<BO_Material>Material</BO_Material>
 	<BO_MatAny>Any (default)</BO_MatAny>

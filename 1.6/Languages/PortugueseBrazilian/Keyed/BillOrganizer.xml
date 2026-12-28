@@ -145,6 +145,8 @@
 	<BO_ModeForever>Para sempre</BO_ModeForever>
 	<BO_ModeForeverTip>Continua fazendo enquanto houver material.</BO_ModeForeverTip>
 	<BO_Times>Cópias</BO_Times>
+	<BO_ItemsTotal>= {0} itens</BO_ItemsTotal>
+	<BO_ItemsTotalTip>{0} tarefa(s) x {1} vez(es) x {2} por vez = {3} itens.\n\nCópias e "Fazer X vezes" contam tarefas e vezes, por isso andam de 1 em 1. Só "Até X" conta itens (anda de um lote).</BO_ItemsTotalTip>
 	<BO_TimesTip>Quantas cópias desta tarefa adicionar de uma vez (até o espaço livre da lista).</BO_TimesTip>
 	<BO_Material>Material</BO_Material>
 	<BO_MatAny>Qualquer (padrão)</BO_MatAny>

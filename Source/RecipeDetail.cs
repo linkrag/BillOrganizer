@@ -246,6 +246,19 @@ namespace BillOrganizer
             Ui.Text_(new Rect(0f, y, 80f, 24f), "BO_Times".Translate(), Ui.Dim);
             Stepper(84f, y, ref opts.times, 1, room);
             TooltipHandler.TipRegion(new Rect(0f, y, 84f, 24f), "BO_TimesTip".Translate() + "\n" + Ui.StepKeysTip());
+            // copies and "do X times" count bills and crafts, not items: say how many items that is (7 copies of a x4 drug = 28), so a
+            // step of 1 does not look wrong. Default = 1 craft per bill; "until X" and "forever" have no fixed total.
+            if (memo.cfgMode == 0 || memo.cfgMode == 1)
+            {
+                int per = e.ItemsPerBatch, crafts = memo.cfgMode == 1 ? Mathf.Max(memo.cfgQty, 1) : 1;
+                long total = (long)opts.times * crafts * per;
+                if (total > 1 && (per > 1 || opts.times > 1 || crafts > 1))
+                {
+                    var tr = new Rect(84f + 104f, y, Mathf.Max(w - 188f, 0f), 24f);
+                    Ui.Text_(tr, "BO_ItemsTotal".Translate(Ui.Thousands((int)Math.Min(total, int.MaxValue))), Ui.Dim);
+                    TooltipHandler.TipRegion(tr, "BO_ItemsTotalTip".Translate(opts.times, crafts, per, Ui.Thousands((int)Math.Min(total, int.MaxValue))));
+                }
+            }
             y += 28f;
 
             // the product's material, or (meals, drugs...) the ingredients of the lines that offer a choice

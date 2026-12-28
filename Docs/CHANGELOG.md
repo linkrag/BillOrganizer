@@ -5,6 +5,7 @@ Versioning: SemVer. 1.0.0 = first Steam Workshop publication (2026-11-07). MINOR
 ## 1.4.5 (2026-12-28)
 - Fixed: "Do X times" in the recipe details kept the number of the previous recipe (50 on one drug became 50 on the next, also with the row "+"). Every recipe now starts at 1, or one batch in "Until X".
 - The number you pick for a recipe is remembered for that recipe (and each mode) until you quit the game.
+- Next to Copies, the details show how many items the bills make (7 copies of a x4 recipe "= 28 items"; copies and "Do X times" count bills and crafts, so they step by 1).
 - Fixed with [LFS] UI Rethemed: its stretched inspect pane tabs and its Architect title bar still clicked the resource list under them.
 
 ## 1.4.4 (2026-12-27)
