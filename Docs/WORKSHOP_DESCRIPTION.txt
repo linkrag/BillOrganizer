@@ -100,8 +100,4 @@
 [*]Bill targets snap to whole batches, including new bills, saved bills and Max.
 [*]Task force, baby column and batch stepping can each be turned off in mod settings.
 [/list]
-[b]1.2.1[/b] (2026-11-12)
-[list]
-[*]Compact tab: own paste button and close header; locked recipes hidden; bonus columns follow the search; compare names no longer cut.
-[/list]
-[b]1.0.0 - 1.2.0[/b] (2026-11-07 to 11-11): first release, bonuses and effects, copy queue, presets.
+[b]1.0.0 - 1.2.1[/b] (2026-11-07 to 11-12): first release, bonuses and effects, copy queue, presets, compact tab polish.
