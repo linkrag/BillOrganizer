@@ -2,7 +2,7 @@
 
 Compila em 1.6 e 1.7 (3/nov/2026). **Nada foi testado no jogo ainda**; o visual em especial só se valida com screenshot do usuário.
 
-## 1.4.5 (parte 2): a lista de recursos ainda roubava cliques com o [LFS] UI Rethemed (28/dez/2026) - instalado (1.6 e 1.7), **NÃO testado no jogo**
+## 1.4.5 (parte 2): a lista de recursos ainda roubava cliques com o [LFS] UI Rethemed (28/dez/2026) - **confirmado em jogo pelo usuário (28/dez, prints: aba Log aberta sobre a lista e Architect do LFS)**; `Player.log` da sessão 00:17 sem erro nosso (só os avisos informativos do LFS sobre os nossos patches, já tratados na 1.4.3)
 - **Teste do usuário da 1.4.4 (28/dez, prints, sessão 00:00 com a DLL certa)**: falhou. A tooltip da lista aparecia sobre as abas Log/Social/Bio/Needs, e o clique no Architect também caía na lista. Ele tem o [LFS] UI Rethemed (ColonistCard, Architect...).
 - **Causa (descompilado do LFS 1.7)**: (a) o ColonistCard troca o `DoTabs` (`TabStrip`): as abas se esticam na largura toda do painel (`tabsFill`) ou começam pela esquerda, mas a 1.4.4 bloqueava só 72 px por aba a partir da direita (o ajuste da revisão); (b) o Architect dele, no modo compacto, desenha a barra de título (busca, presets) **acima** do `windowRect`, no `ExtraOnGUI`, e o `GetWindowAt` não a vê.
 - **Feito**: faixa das abas = largura toda do painel (`PaneWidthFor`, `PaneTopY` já com o patch do LFS); `ArchitectTab.MouseOnBlock(out Rect)` do LFS (público, por reflexão, resolvido uma vez; se mudar de assinatura, desliga). No modo dev, cada clique numa linha da lista grava no `Player.log` a posição do mouse, a janela embaixo, o painel de inspeção e a aba aberta (`ReadoutInput.LogClick`), para achar o próximo caso.
