@@ -606,3 +606,4 @@ Antes (3/nov): fila em cartões (`BillCard`). Resumo: v2 funciona no jogo; a rod
 ---
 
 # Entradas arquivadas depois de 28/dez/2026
+- **Roupas por camada** (1.4.5), confirmado em parte em 28/dez/2026 por prints: alfaiataria com Torso em Skin 26 / Middle 9 / Outer 28 / On top 2; machining em Middle 2 / Outer 4 (colete em Middle, composite armor em Outer); chips com contagem; camada na linha e "Layer"/"Covers" no detalhe. O smith não dividia (1/1/10): regra afrouxada no mesmo dia, falta testar.

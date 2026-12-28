@@ -364,7 +364,7 @@ namespace BillOrganizer
 
         /// <summary>
         /// Third level of long nodes, per bench: the subgroup (ranged kind, head kind) when the node has more than 15 entries and at
-        /// least two kinds; apparel layers when it has more than 5 entries and two layers with 2+ entries; otherwise, in nodes with more than 12 entries, families of tiered products (2+ products each, 2+
+        /// least two kinds; apparel layers when it has more than 5 entries and two layers; otherwise, in nodes with more than 12 entries, families of tiered products (2+ products each, 2+
         /// families, none covering the whole node). A single-child level is never created.
         /// </summary>
         public static void AddThirdLevel(List<RecipeEntry> list)
@@ -374,7 +374,7 @@ namespace BillOrganizer
                 List<RecipeEntry> members = g.ToList();
                 bool subs = members.All(e => e.sub != null);
                 bool split = subs && (members.All(e => IsLayerNode(e.sub.Value.id))
-                    ? members.Count > 5 && members.GroupBy(e => e.sub.Value.id).Count(x => x.Count() >= 2) >= 2
+                    ? members.Count > 5 && members.Select(e => e.sub.Value.id).Distinct().Count() >= 2
                     : members.Count > 15 && members.Select(e => e.sub.Value.id).Distinct().Count() >= 2);
                 if (split)
                 {
