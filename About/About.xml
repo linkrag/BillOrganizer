@@ -10,7 +10,7 @@
   </supportedVersions>
   <description>Replaces the workbench "Add bill" list with a window that groups recipes, shows their stats and the stock of materials, so you stop clicking item by item.
 
-- Groups: weapons (melee, ranged, grenades), ammunition (by caliber with Combat Extended), apparel (head, torso, legs, hands, feet, accessories), plus meals, drugs, medicine and the rest by item category.
+- Groups: weapons (melee, ranged, grenades), ammunition (by caliber with Combat Extended), apparel (head, torso, legs, hands, feet, accessories, then by layer: skin, middle, outer...), plus meals, drugs, medicine and the rest by item category.
 - Sortable columns (damage, DPS, range, armor), bars relative to the best of the bench, minimum filters, search, favorites and recent recipes.
 - Detail panel: ingredients with what the map has, armor with every material, ammunition picker, and a compare table for up to 3 recipes.
 - "Can make": how many batches the stored resources allow (x12 on the list, bottleneck ingredient in the detail, "Max" button for the quantity, sortable column).

@@ -34,6 +34,9 @@ namespace BillOrganizer
         readonly Dictionary<string, float> maxes = new Dictionary<string, float>();
         readonly Dictionary<string, float> minFilters = new Dictionary<string, float>();
         string ammoClassFilter;
+        string layerFilter;
+        /// <summary>Layer key -> chip text with the count (Refresh); empty = no layer chips for this group.</summary>
+        List<KeyValuePair<string, string>> layerChips = new List<KeyValuePair<string, string>>();
         RecipeEntry selected;
         string selectedKey;
         string lastClickKey;
@@ -142,6 +145,7 @@ namespace BillOrganizer
             listScroll = Vector2.zero;
             minFilters.Clear();
             ammoClassFilter = null;
+            layerFilter = null;
             ExpandFor(id);
             dirty = true;
         }
@@ -165,6 +169,14 @@ namespace BillOrganizer
             if (memo.onlyStock) q = q.Where(e => e.stock != Stock.Missing);
             if (ammoClassFilter != null) q = q.Where(e => e.ammoClassLabel == ammoClassFilter);
             List<RecipeEntry> filtered = q.ToList();
+            // layer chips: the layers of the whole group (they do not jump while typing), counted over what the search left. An item
+            // counts in every layer it takes, like the game's own slot conflicts.
+            List<NodeKey> layers = nodeEntries.Any(e => e.ammoClassLabel != null) ? new List<NodeKey>()
+                : nodeEntries.SelectMany(e => e.layers).GroupBy(l => l.id).Select(g => g.First()).OrderBy(l => l.order).ThenBy(l => l.label).ToList();
+            if (layers.Count < 2) layers.Clear();
+            layerChips = layers.Select(l => new KeyValuePair<string, string>(l.id, l.label + " " + filtered.Count(e => e.layers.Any(x => x.id == l.id)))).ToList();
+            if (!layers.Any(l => l.id == layerFilter)) layerFilter = null; // its chip is gone (last favorite of that layer unstarred)
+            if (layerFilter != null) filtered = filtered.Where(e => e.layers.Any(x => x.id == layerFilter)).ToList();
             cols = StatTable.For(nodeEntries, 2, 2, filtered.Count > 0 ? filtered : null);
             maxes.Clear();
             foreach (StatInfo c in cols)
@@ -356,7 +368,7 @@ namespace BillOrganizer
                 var lr = new Rect(x + (n.id == Grouping.Fav ? 18f : 0f), row.y, row.xMax - x - 38f, row.height);
                 Ui.Text_(lr, n.label.Truncate(lr.width), sel ? Color.white : new Color(1f, 1f, 1f, 0.85f));
                 Ui.Text_(new Rect(row.xMax - 36f, row.y, 32f, row.height), n.count.ToString(), Ui.Faint, TextAnchor.MiddleRight);
-                TooltipHandler.TipRegion(lr, n.label);
+                TooltipHandler.TipRegion(lr, Grouping.IsLayerNode(n.id) ? n.label + "\n\n" + "BO_LayerNodeTip".Translate() : n.label);
                 if (Widgets.ButtonInvisible(new Rect(x, row.y, row.xMax - x, row.height)) && !sel)
                 {
                     SoundDefOf.Tick_High.PlayOneShotOnCamera();
@@ -384,46 +396,14 @@ namespace BillOrganizer
             cw = Ui.ChipWidth(availLabel);
             if (Ui.Chip(new Rect(x, y, cw, 24f), availLabel, memo.availFirst, "BO_SortAvailTip".Translate())) { memo.availFirst = !memo.availFirst; dirty = true; }
             x += cw + 10f;
-            // ammunition: round type filter (FMJ, AP, HE...). A faint label says what it is. When every type fits they are chips;
-            // otherwise one "Rounds: <type> v" button with a menu of all of them (no arbitrary chips, nothing silently dropped).
+            // ammunition: round type filter (FMJ, AP, HE...); apparel: layer filter (skin, middle, outer...)
             List<string> classes = nodeEntries.Where(e => e.ammoClassLabel != null).Select(e => e.ammoClassLabel).Distinct().OrderBy(s => s).ToList();
             if (classes.Count > 0)
-            {
-                Ui.Box(new Rect(x - 6f, y + 3f, 1f, 18f), Ui.Outline);
-                string rounds = "BO_AmmoFilter".Translate();
-                Verse.Text.Font = GameFont.Small;
-                float lw = Verse.Text.CalcSize(rounds).x + 6f;
-                Ui.Text_(new Rect(x, y, lw, 24f), rounds, Ui.Faint);
-                x += lw;
-                string tip = "BO_AmmoFilterTip".Translate();
-                float allW = classes.Sum(c => Ui.ChipWidth(c) + 4f);
-                if (x + allW <= r.xMax)
-                {
-                    foreach (string c in classes)
-                    {
-                        cw = Ui.ChipWidth(c);
-                        if (Ui.Chip(new Rect(x, y, cw, 24f), c, ammoClassFilter == c, tip)) { ammoClassFilter = ammoClassFilter == c ? null : c; dirty = true; }
-                        x += cw + 4f;
-                    }
-                }
-                else
-                {
-                    string cur = ammoClassFilter ?? "BO_AmmoAll".Translate().ToString();
-                    float bw = Mathf.Min(Ui.ChipWidth(cur) + 18f, Mathf.Max(r.xMax - x, 60f));
-                    var btn = new Rect(x, y, bw, 24f);
-                    if (Ui.Chip(btn, cur.Truncate(bw - 34f), ammoClassFilter != null, tip))
-                    {
-                        var opts = new List<FloatMenuOption> { new FloatMenuOption("BO_AmmoAll".Translate(), () => { ammoClassFilter = null; dirty = true; }) };
-                        foreach (string c in classes)
-                        {
-                            string pick = c;
-                            opts.Add(new FloatMenuOption(c, () => { ammoClassFilter = pick; dirty = true; }));
-                        }
-                        Find.WindowStack.Add(new FloatMenu(opts));
-                    }
-                    Ui.Glyph(new Rect(btn.xMax - 16f, btn.y + 7f, 10f, 10f), Tex.ArrowD, Ui.Dim); // it opens a menu
-                }
-            }
+                ChipFilter(r, x, y, "BO_AmmoFilter".Translate(), "BO_AmmoFilterTip".Translate(), "BO_AmmoAll".Translate(),
+                    classes.Select(c => new KeyValuePair<string, string>(c, c)).ToList(), ammoClassFilter, v => ammoClassFilter = v);
+            else if (layerChips.Count > 0)
+                ChipFilter(r, x, y, "BO_LayerFilter".Translate(), "BO_LayerFilterTip".Translate(), "BO_LayerAll".Translate(),
+                    layerChips, layerFilter, v => layerFilter = v);
             y += 28f;
 
             // minimum sliders for the stats that matter most in this group
@@ -481,6 +461,43 @@ namespace BillOrganizer
             Widgets.EndScrollView();
 
             if (shown.Count == 0) Ui.Text_(outR, "BO_NoMatch".Translate(), Ui.Faint, TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>
+        /// One-of filter on the chip row (options: value, text): chips when all of them fit, otherwise one button with a menu.
+        /// Clicking the active chip clears it (set gets null).
+        /// </summary>
+        void ChipFilter(Rect r, float x, float y, string label, string tip, string allLabel, List<KeyValuePair<string, string>> options, string current, Action<string> set)
+        {
+            Ui.Box(new Rect(x - 6f, y + 3f, 1f, 18f), Ui.Outline);
+            Verse.Text.Font = GameFont.Small;
+            float lw = Verse.Text.CalcSize(label).x + 6f;
+            Ui.Text_(new Rect(x, y, lw, 24f), label, Ui.Faint);
+            x += lw;
+            if (x + options.Sum(o => Ui.ChipWidth(o.Value) + 4f) <= r.xMax)
+            {
+                foreach (KeyValuePair<string, string> o in options)
+                {
+                    float cw = Ui.ChipWidth(o.Value);
+                    if (Ui.Chip(new Rect(x, y, cw, 24f), o.Value, current == o.Key, tip)) { set(current == o.Key ? null : o.Key); dirty = true; }
+                    x += cw + 4f;
+                }
+                return;
+            }
+            string cur = current == null ? allLabel : options.FirstOrDefault(o => o.Key == current).Value ?? current;
+            float bw = Mathf.Min(Ui.ChipWidth(cur) + 18f, Mathf.Max(r.xMax - x, 60f));
+            var btn = new Rect(x, y, bw, 24f);
+            if (Ui.Chip(btn, cur.Truncate(bw - 34f), current != null, tip))
+            {
+                var opts = new List<FloatMenuOption> { new FloatMenuOption(allLabel, () => { set(null); dirty = true; }) };
+                foreach (KeyValuePair<string, string> o in options)
+                {
+                    string pick = o.Key;
+                    opts.Add(new FloatMenuOption(o.Value, () => { set(pick); dirty = true; }));
+                }
+                Find.WindowStack.Add(new FloatMenu(opts));
+            }
+            Ui.Glyph(new Rect(btn.xMax - 16f, btn.y + 7f, 10f, 10f), Tex.ArrowD, Ui.Dim); // it opens a menu
         }
 
         void DrawHeaderCell(Rect cell, string text, string sortKey, TextAnchor anchor, StatInfo info)
@@ -557,6 +574,13 @@ namespace BillOrganizer
                 if (ing.known && !ing.Ok) Ui.Box(new Rect(ir.x, ir.yMax, ir.width, 2f), Ui.Bad);
                 TooltipHandler.TipRegion(ir, IngTip(ing));
                 ix += 20f;
+            }
+            // apparel layers in what the icons left (the detail panel always has them)
+            float layerW = nameX + nameW - 6f - ix;
+            if (layerW >= 40f && e.LayerText.Length > 0)
+            {
+                Ui.TextFit(new Rect(ix, row.y + 25f, layerW, 18f), e.LayerText, Ui.Dim, TextAnchor.MiddleRight, GameFont.Tiny);
+                Verse.Text.Font = GameFont.Small; // TextFit leaves its font set
             }
 
             float cx = nameX + nameW;

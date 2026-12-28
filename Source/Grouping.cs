@@ -314,14 +314,46 @@ namespace BillOrganizer
             return Sub("hs:hat", "BO_HsHat", 63);
         }
 
-        /// <summary>Torso: armor / outerwear (shell layer) / clothes.</summary>
-        public static NodeKey TorsoSub(ThingDef d)
+        static readonly HashSet<string> BodyLayers = new HashSet<string> { "OnSkin", "Middle", "Shell" };
+        const string LayerPre = "ly:";
+
+        /// <summary>True for the tree nodes made by <see cref="LayerSub"/>.</summary>
+        public static bool IsLayerNode(string id) => id != null && id.StartsWith(LayerPre, StringComparison.Ordinal);
+
+        static NodeKey LayerKey(ApparelLayerDef l)
         {
-            string p = d.defName.ToLowerInvariant();
-            if (InCat(d, "ApparelArmor") || new[] { "armor", "armour", "mail", "plate", "dragonslayer" }.Any(p.Contains)) return Sub("ts:armor", "BO_TsArmor", 71);
-            HashSet<string> L = Layers(d);
-            if ((L.Contains("Shell") || L.Contains("VFEC_OuterShell")) && !L.Contains("OnSkin")) return Sub("ts:outer", "BO_TsOuter", 72);
-            return Sub("ts:clothes", "BO_TsClothes", 73);
+            string label = l.label.NullOrEmpty() ? l.defName : l.LabelCap.ToString();
+            return new NodeKey(label.ToLowerInvariant(), label, 1000 + l.drawOrder); // 1000: Build reads order 0 as "no order"
+        }
+
+        /// <summary>
+        /// Every apparel layer an item takes (the game's own labels), inner to outer. Layers of different mods with the same label
+        /// ("shield") count as one. Empty for anything that is not apparel.
+        /// </summary>
+        public static List<NodeKey> LayersOf(ThingDef d)
+        {
+            var list = new List<NodeKey>();
+            if (d?.apparel?.layers == null) return list;
+            foreach (ApparelLayerDef l in d.apparel.layers.Where(l => l != null).OrderBy(l => l.drawOrder))
+            {
+                NodeKey k = LayerKey(l);
+                if (!list.Any(x => x.id == k.id)) list.Add(k);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// Third level of the body part groups: the outermost layer. The game's body layers win over the rest (CE composite armor has
+        /// Webbing too, but it is outer wear). The id carries the slot because Build shares node ids across the whole tree.
+        /// </summary>
+        public static NodeKey? LayerSub(ThingDef d, string slot)
+        {
+            List<ApparelLayerDef> ls = d?.apparel?.layers?.Where(l => l != null).ToList();
+            if (ls.NullOrEmpty()) return null;
+            ApparelLayerDef outer = ls.Where(l => BodyLayers.Contains(l.defName)).OrderByDescending(l => l.drawOrder).FirstOrDefault()
+                ?? ls.OrderByDescending(l => l.drawOrder).First();
+            NodeKey k = LayerKey(outer);
+            return new NodeKey(LayerPre + slot + ":" + k.id, k.label, k.order);
         }
 
         static readonly System.Text.RegularExpressions.Regex TierSuffix = new System.Text.RegularExpressions.Regex(
@@ -331,8 +363,8 @@ namespace BillOrganizer
         public static string FamilyKey(ThingDef d) => d == null ? null : TierSuffix.Replace(d.defName, "");
 
         /// <summary>
-        /// Third level of long nodes, per bench: the subgroup (ranged kind, head/torso kind) when the node has more than 15 entries and
-        /// at least two kinds; otherwise, in nodes with more than 12 entries, families of tiered products (2+ products each, 2+
+        /// Third level of long nodes, per bench: the subgroup (ranged kind, head kind) when the node has more than 15 entries and at
+        /// least two kinds; apparel layers when it has more than 5 entries and two layers with 2+ entries; otherwise, in nodes with more than 12 entries, families of tiered products (2+ products each, 2+
         /// families, none covering the whole node). A single-child level is never created.
         /// </summary>
         public static void AddThirdLevel(List<RecipeEntry> list)
@@ -340,7 +372,11 @@ namespace BillOrganizer
             foreach (var g in list.Where(e => e.path.Count > 0).GroupBy(e => e.path[e.path.Count - 1].id).ToList())
             {
                 List<RecipeEntry> members = g.ToList();
-                if (members.Count > 15 && members.All(e => e.sub != null) && members.Select(e => e.sub.Value.id).Distinct().Count() >= 2)
+                bool subs = members.All(e => e.sub != null);
+                bool split = subs && (members.All(e => IsLayerNode(e.sub.Value.id))
+                    ? members.Count > 5 && members.GroupBy(e => e.sub.Value.id).Count(x => x.Count() >= 2) >= 2
+                    : members.Count > 15 && members.Select(e => e.sub.Value.id).Distinct().Count() >= 2);
+                if (split)
                 {
                     foreach (RecipeEntry e in members) e.path.Add(e.sub.Value);
                     continue;

@@ -3,6 +3,9 @@
 Versioning: SemVer. 1.0.0 = first Steam Workshop publication (2026-11-07). MINOR = new feature, PATCH = fixes/tweaks. Before each Workshop upload, bump `<modVersion>` in `About/About.xml`, this file and the Changelog section of `Docs/WORKSHOP_DESCRIPTION.txt` together (player-facing text, English).
 
 ## 1.4.5 (2026-12-28)
+- New: apparel by layer. Torso, legs, hands, feet and accessories split by the game's own layers (skin, middle, outer, utility, modded ones) when the bench has enough of them; this replaces Armor / Outerwear / Clothes.
+- New: "Layer" filter above the recipe list, with counts. An item shows in every layer it takes (marine armor in middle and in outer).
+- Recipe rows, details and Compare show the layers of apparel; the details also list the body parts it covers.
 - Fixed: "Do X times" in the recipe details kept the number of the previous recipe (50 on one drug became 50 on the next, also with the row "+"). Every recipe now starts at 1, or one batch in "Until X".
 - The number you pick for a recipe is remembered for that recipe (and each mode) until you quit the game.
 - Next to Copies, the details show how many items the bills make (7 copies of a x4 recipe "= 28 items"; copies and "Do X times" count bills and crafts, so they step by 1).

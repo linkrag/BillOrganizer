@@ -61,6 +61,14 @@ namespace BillOrganizer
         public ThingDef product;
         /// <summary>Third-level group this entry would take if its node is long at this bench (Grouping.AddThirdLevel).</summary>
         public NodeKey? sub;
+        /// <summary>Every apparel layer the product takes (Grouping.LayersOf); empty when it is not apparel.</summary>
+        public List<NodeKey> layers = new List<NodeKey>();
+        string layerText, coverText;
+        /// <summary>"Middle + Outer"; empty when the product is not apparel.</summary>
+        public string LayerText => layerText ?? (layerText = string.Join(" + ", layers.Select(l => l.label).ToArray()));
+        /// <summary>Body part groups the product covers ("Torso, Neck, Shoulders"); empty when it is not apparel.</summary>
+        public string CoverText => coverText ?? (coverText = product?.apparel?.bodyPartGroups == null ? "" : string.Join(", ",
+            product.apparel.bodyPartGroups.Where(g => g != null).Select(g => g.label.NullOrEmpty() ? g.defName : g.LabelCap.ToString()).Distinct().ToArray()));
         public string label;
         public string modName;
         public Kind kind;
@@ -309,8 +317,8 @@ namespace BillOrganizer
                 string slot = ApparelSlot(d);
                 if (product != null) { kind = Kind.Apparel; ClassifyApparel(); }
                 else Grouping.Apparel(this, slot);
-                if (slot == "head") sub = Grouping.HeadSub(d);
-                else if (slot == "torso") sub = Grouping.TorsoSub(d);
+                layers = Grouping.LayersOf(d);
+                sub = slot == "head" ? Grouping.HeadSub(d) : Grouping.LayerSub(d, slot);
                 return;
             }
             if (Grouping.IsAmmo(d))

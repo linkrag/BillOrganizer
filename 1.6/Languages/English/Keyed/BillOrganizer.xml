@@ -344,9 +344,12 @@
 	<BO_HsHelmet>Helmets</BO_HsHelmet>
 	<BO_HsFace>Face and neck</BO_HsFace>
 	<BO_HsHat>Hats and hoods</BO_HsHat>
-	<BO_TsArmor>Armor</BO_TsArmor>
-	<BO_TsOuter>Outerwear</BO_TsOuter>
-	<BO_TsClothes>Clothes</BO_TsClothes>
+	<BO_LayerFilter>Layer:</BO_LayerFilter>
+	<BO_LayerFilterTip>Show only apparel that takes this layer (click again to clear). An item that takes several layers, such as marine armor (middle and outer), shows in each of them. The groups on the left list it only once, under its outermost layer.</BO_LayerFilterTip>
+	<BO_LayerNodeTip>Apparel whose outermost layer is this one. For everything that takes the layer, also under something else, use the "Layer" filter above the list.</BO_LayerNodeTip>
+	<BO_LayerAll>All</BO_LayerAll>
+	<BO_Layer>Layer</BO_Layer>
+	<BO_Covers>Covers</BO_Covers>
 	<BO_MatRowClickTip>Click: make the bill with this material only (click again: any material). Ctrl+click: add or remove this material.</BO_MatRowClickTip>
 	<BO_StepTip>-/+ {0} per click.</BO_StepTip>
 	<BO_StepKeys>{0}+click x10, {1}+click x100.</BO_StepKeys>

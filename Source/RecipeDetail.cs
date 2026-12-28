@@ -77,6 +77,15 @@ namespace BillOrganizer
             return y + 26f;
         }
 
+        static float TextRow(float w, float y, string label, string text)
+        {
+            Verse.Text.Font = GameFont.Small;
+            float lw = Mathf.Min(Verse.Text.CalcSize(label).x + 10f, w * 0.4f);
+            Ui.TextFit(new Rect(0f, y, lw, 22f), label, Ui.Dim);
+            Ui.TextFit(new Rect(lw, y, w - lw, 22f), text, Color.white);
+            return y + 22f;
+        }
+
         float KindMax(StatInfo c, Kind k)
         {
             string key = k + ":" + c.key;
@@ -331,6 +340,14 @@ namespace BillOrganizer
             Ui.Text_(subR, sub.Truncate(subR.width), Ui.Faint);
             if (sub.Length > 0) TooltipHandler.TipRegion(subR, sub);
             y += Mathf.Max(72f, titleH + 26f);
+
+            // apparel: where it goes on the pawn
+            if (e.LayerText.Length > 0)
+            {
+                y = TextRow(w, y, "BO_Layer".Translate(), e.LayerText);
+                if (e.CoverText.Length > 0) y = TextRow(w, y, "BO_Covers".Translate(), e.CoverText);
+                y += 6f;
+            }
 
             // actions
             float bw = w - 3 * 36f - 6f;
@@ -800,7 +817,18 @@ namespace BillOrganizer
                 }
                 y += 24f;
             }
-            if (stats.Count == 0 && grants.All(g => g.Length == 0)) { Ui.Text_(new Rect(0f, y, w, 20f), "BO_NoCommonStats".Translate(), Ui.Faint); return y + 24f; }
+            bool anyLayer = pinned.Any(p => p.LayerText.Length > 0);
+            if (anyLayer && !(diffOnly && pinned.Count > 1 && pinned.All(p => p.LayerText == pinned[0].LayerText)))
+            {
+                Ui.TextFit(new Rect(0f, y, labelW, 24f), "BO_Layer".Translate(), Ui.Dim);
+                for (int i = 0; i < pinned.Count; i++)
+                {
+                    string lt = pinned[i].LayerText;
+                    Ui.TextFit(new Rect(labelW + i * colW, y, colW - 6f, 24f), lt.Length > 0 ? lt : Ui.None, lt.Length > 0 ? Color.white : Ui.Faint);
+                }
+                y += 24f;
+            }
+            if (stats.Count == 0 && !anyLayer && grants.All(g => g.Length == 0)) { Ui.Text_(new Rect(0f, y, w, 20f), "BO_NoCommonStats".Translate(), Ui.Faint); return y + 24f; }
             foreach (StatInfo s in stats)
             {
                 float[] vals = pinned.Select(p => s.get(p)).ToArray();

@@ -344,9 +344,12 @@
 	<BO_HsHelmet>Capacetes</BO_HsHelmet>
 	<BO_HsFace>Rosto e pescoço</BO_HsFace>
 	<BO_HsHat>Chapéus</BO_HsHat>
-	<BO_TsArmor>Armaduras</BO_TsArmor>
-	<BO_TsOuter>Agasalhos</BO_TsOuter>
-	<BO_TsClothes>Roupas</BO_TsClothes>
+	<BO_LayerFilter>Camada:</BO_LayerFilter>
+	<BO_LayerFilterTip>Mostrar só roupas que ocupam esta camada (clique de novo para limpar). Uma peça que ocupa várias camadas, como a armadura de fuzileiro (meio e exterior), aparece em cada uma. Os grupos à esquerda a listam uma vez só, na camada mais externa.</BO_LayerFilterTip>
+	<BO_LayerNodeTip>Roupas cuja camada mais externa é esta. Para ver tudo que ocupa a camada, mesmo por baixo de outra, use o filtro "Camada" acima da lista.</BO_LayerNodeTip>
+	<BO_LayerAll>Todas</BO_LayerAll>
+	<BO_Layer>Camada</BO_Layer>
+	<BO_Covers>Cobre</BO_Covers>
 	<BO_MatRowClickTip>Clique: faz a tarefa só com este material (de novo: qualquer material). Ctrl+clique: soma ou tira este material.</BO_MatRowClickTip>
 	<BO_StepTip>-/+ {0} por clique.</BO_StepTip>
 	<BO_StepKeys>{0}+clique x10, {1}+clique x100.</BO_StepKeys>
