@@ -2,6 +2,12 @@
 
 Compila em 1.6 e 1.7 (3/nov/2026). **Nada foi testado no jogo ainda**; o visual em especial só se valida com screenshot do usuário.
 
+## 1.4.5 (parte 2): a lista de recursos ainda roubava cliques com o [LFS] UI Rethemed (28/dez/2026) - instalado (1.6 e 1.7), **NÃO testado no jogo**
+- **Teste do usuário da 1.4.4 (28/dez, prints, sessão 00:00 com a DLL certa)**: falhou. A tooltip da lista aparecia sobre as abas Log/Social/Bio/Needs, e o clique no Architect também caía na lista. Ele tem o [LFS] UI Rethemed (ColonistCard, Architect...).
+- **Causa (descompilado do LFS 1.7)**: (a) o ColonistCard troca o `DoTabs` (`TabStrip`): as abas se esticam na largura toda do painel (`tabsFill`) ou começam pela esquerda, mas a 1.4.4 bloqueava só 72 px por aba a partir da direita (o ajuste da revisão); (b) o Architect dele, no modo compacto, desenha a barra de título (busca, presets) **acima** do `windowRect`, no `ExtraOnGUI`, e o `GetWindowAt` não a vê.
+- **Feito**: faixa das abas = largura toda do painel (`PaneWidthFor`, `PaneTopY` já com o patch do LFS); `ArchitectTab.MouseOnBlock(out Rect)` do LFS (público, por reflexão, resolvido uma vez; se mudar de assinatura, desliga). No modo dev, cada clique numa linha da lista grava no `Player.log` a posição do mouse, a janela embaixo, o painel de inspeção e a aba aberta (`ReadoutInput.LogClick`), para achar o próximo caso.
+- **A testar** (com o LFS): clicar nas abas da inspeção sobre a lista (tooltip da lista não aparece); clicar na barra de título do Architect sobre a lista; se algum ainda cair na lista, ligar o modo dev, repetir e me avisar (eu leio o log).
+
 ## 1.4.4: a lista de recursos roubava o clique das abas da inspeção (27/dez/2026) - instalado (1.6 e 1.7), **NÃO testado no jogo**
 - Relato do usuário (print): com a lista de recursos aberta até embaixo e um colono selecionado, clicar em Gear/Log clicava no item da lista que estava por baixo.
 - **Causa (descompilado 1.7)**: a lista vai até `UI.screenHeight - 200` (= `MainTabWindow_Inspect.PaneTopY`); as abas da inspeção ficam 30 px acima (`InspectPaneUtility.DoTabs`, no `ExtraOnGUI`), fora do `windowRect`. `Mouse.IsOver` só bloqueia dentro de janelas, e a lista é desenhada antes delas, então o `ev.Use()` da linha (`ResourceJump`) comia o MouseDown. Os cabeçalhos (`Widgets.ButtonInvisible` = `GUI.Button`) e a rolagem reagiam até sob janelas (aba Gear aberta).

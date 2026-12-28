@@ -183,17 +183,55 @@ namespace BillOrganizer
                     float gh = GizmoGridDrawer.HeightDrawnRecently;
                     if (gh > 0f && p.x >= 210f && p.y >= UI.screenHeight - gh && p.y <= UI.screenHeight - 35f) return true;
                 }
-                // inspect pane tabs: 72 px each, right to left from the pane width, 30 px above the pane (vanilla finds it as IInspectPane too)
+                // [LFS] UI Rethemed Architect: its title bar (search, presets) sits above the window rect, drawn in ExtraOnGUI
+                if (LfsArchitectBlock()) return true;
+                // inspect pane tabs, 30 px above the pane (vanilla finds it as IInspectPane too). The whole pane width: vanilla puts
+                // 72 px tabs from the right, but [LFS] UI Rethemed ColonistCard stretches them over the width or starts from the left
                 var insp = Find.WindowStack.WindowOfType<IInspectPane>();
                 if (insp == null || insp.CurTabs == null) return false;
-                int n = 0;
-                foreach (InspectTabBase t in insp.CurTabs) if (t != null && t.IsVisible && !t.Hidden) n++;
-                if (n == 0) return false;
-                float right = InspectPaneUtility.PaneWidthFor(insp), left = right - InspectPaneUtility.TabWidth * n;
-                var strip = new Rect(left, insp.PaneTopY - InspectPaneUtility.TabHeight, right - left, InspectPaneUtility.TabHeight);
+                bool any = false;
+                foreach (InspectTabBase t in insp.CurTabs) if (t != null && t.IsVisible && !t.Hidden) { any = true; break; }
+                if (!any) return false;
+                var strip = new Rect(0f, insp.PaneTopY - InspectPaneUtility.TabHeight, InspectPaneUtility.PaneWidthFor(insp), InspectPaneUtility.TabHeight);
                 return strip.Contains(p);
             }
             catch { return false; }
+        }
+
+        /// <summary>Dev mode: what the mouse was over when a resource row took a click (to find the next overlay we miss).</summary>
+        public static void LogClick(string where)
+        {
+            if (!Prefs.DevMode) return;
+            try
+            {
+                Vector2 p = UI.MousePositionOnUIInverted;
+                Window w = Find.WindowStack.GetWindowAt(p);
+                var insp = Find.WindowStack.WindowOfType<IInspectPane>();
+                string pane = insp == null ? "none" : "top " + insp.PaneTopY + " width " + InspectPaneUtility.PaneWidthFor(insp);
+                Log.Message("[BillOrganizer] Resource click (" + where + ") at " + p + " screen " + UI.screenWidth + "x" + UI.screenHeight
+                    + "; window under mouse: " + (w == null ? "none" : w.GetType().FullName + " " + w.windowRect)
+                    + "; main tab: " + (Find.MainTabsRoot.OpenTab?.defName ?? "none") + "; inspect pane: " + pane
+                    + "; LFS architect: " + (lfsMouseOnBlock != null) + "; grid h " + GizmoGridDrawer.HeightDrawnRecently);
+            }
+            catch (Exception e) { Log.Message("[BillOrganizer] Resource click log failed: " + e.Message); }
+        }
+
+        static bool lfsResolved;
+        static System.Reflection.MethodInfo lfsMouseOnBlock; // UIRethemed.Architect.ArchitectTab.MouseOnBlock(out Rect): public static, in an internal class
+        static readonly object[] lfsArgs = new object[1];
+
+        static bool LfsArchitectBlock()
+        {
+            if (!lfsResolved)
+            {
+                lfsResolved = true;
+                Type t = AccessTools.TypeByName("UIRethemed.Architect.ArchitectTab");
+                lfsMouseOnBlock = t == null ? null : AccessTools.Method(t, "MouseOnBlock");
+                if (lfsMouseOnBlock != null && (lfsMouseOnBlock.ReturnType != typeof(bool) || lfsMouseOnBlock.GetParameters().Length != 1)) lfsMouseOnBlock = null;
+            }
+            if (lfsMouseOnBlock == null) return false;
+            try { return (bool)lfsMouseOnBlock.Invoke(null, lfsArgs); }
+            catch { lfsMouseOnBlock = null; return false; } // changed in a later LFS: stop asking
         }
 
         /// <summary>An event that starts an interaction (press or wheel) while the mouse is over something drawn on top: skip it.

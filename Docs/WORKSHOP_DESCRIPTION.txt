@@ -62,6 +62,7 @@
 [b]1.4.5[/b] (2026-12-28)
 [list]
 [*]Fixed: Do X times kept the previous recipe's number. Every recipe starts at 1 (one batch in Until X); your pick is remembered per recipe.
+[*]Fixed with [LFS] UI Rethemed: its inspect tabs and Architect title bar clicked the resource list under them.
 [/list]
 [b]1.4.4[/b] (2026-12-27)
 [list]

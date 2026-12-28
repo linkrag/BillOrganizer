@@ -5,6 +5,7 @@ Versioning: SemVer. 1.0.0 = first Steam Workshop publication (2026-11-07). MINOR
 ## 1.4.5 (2026-12-28)
 - Fixed: "Do X times" in the recipe details kept the number of the previous recipe (50 on one drug became 50 on the next, also with the row "+"). Every recipe now starts at 1, or one batch in "Until X".
 - The number you pick for a recipe is remembered for that recipe (and each mode) until you quit the game.
+- Fixed with [LFS] UI Rethemed: its stretched inspect pane tabs and its Architect title bar still clicked the resource list under them.
 
 ## 1.4.4 (2026-12-27)
 - Fixed: clicking the inspect pane tabs (Gear, Log, Social...) where they sit over the resource list clicked the resource under them (selecting a stack and moving the camera) instead of opening the tab.
