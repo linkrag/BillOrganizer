@@ -141,26 +141,39 @@ namespace BillOrganizer
         }
 
         /// <summary>
-        /// "Until X" starts at one batch of the shown recipe (200 cartridges, 4 potions), and -/+ / presets go from there. The value is
-        /// kept only while it belongs to this recipe (memo.cfgFor): a target chosen for ammo or a meal (200) used to carry over to the
-        /// next recipe and stuck there whenever it was a multiple of its batch (200 mana potions).
+        /// The quantity belongs to its recipe, in both modes: every recipe starts at one unit (1 repetition, one batch: 200 cartridges,
+        /// 4 potions) and -/+ / presets go from there. A value the player chose is remembered per recipe and mode for the session
+        /// (memo.qtyByRecipe) and comes back with that recipe; it never carries over to another one (200 from ammo used to stick on a x4
+        /// potion; 50 repetitions of yayo went to the next drug).
         /// </summary>
         void ApplyBatchTarget(RecipeEntry e)
         {
-            bool same = memo.cfgFor == e.key;
+            if (memo.cfgFor == e.key)
+            {
+                if (memo.cfgMode == 2 && memo.cfgQty % e.TargetStep != 0) memo.cfgQty = RecipeEntry.SnapTarget(memo.cfgQty, e.TargetStep);
+                return;
+            }
+            memo.SaveQty();
+            LoadQty(e);
+        }
+
+        /// <summary>Shows <paramref name="e"/>'s own quantity for the current mode (remembered, else one unit).</summary>
+        void LoadQty(RecipeEntry e)
+        {
+            memo.cfgFor = null; // QtyFor then reads the remembered value, not the one on screen
+            memo.QtyFor(e, out int q, out bool auto);
+            int u = QtyUnit(e, memo.cfgMode);
+            memo.cfgQty = auto ? u : memo.cfgMode == 2 ? RecipeEntry.SnapTarget(q, u) : Mathf.Max(q, 1);
+            memo.cfgAuto = auto;
             memo.cfgFor = e.key;
-            if (memo.cfgMode != 2) return;
-            int b = e.TargetStep;
-            if (same && !memo.cfgAuto && memo.cfgQty >= b) { if (memo.cfgQty % b != 0) memo.cfgQty = RecipeEntry.SnapTarget(memo.cfgQty, b); return; }
-            memo.cfgQty = b;
-            memo.cfgAuto = true;
         }
 
         float DrawOptions(RecipeEntry e, float w, float y)
         {
             if (stuffFor != e) { stuffFor = e; opts.stuffs = null; ApplyBatchTarget(e); qtyMark = MarkFor(memo.cfgQty, QtyUnit(e, memo.cfgMode)); }
             // the compact tab and the recipe window share the bench's memo: a value the other one set for another recipe is not ours
-            else if (memo.cfgFor != e.key) { ApplyBatchTarget(e); qtyMark = MarkFor(memo.cfgQty, QtyUnit(e, memo.cfgMode)); }
+            // (this panel's recipe did not change, so its marked preset stays: recomputing it every frame broke "click again to add")
+            else if (memo.cfgFor != e.key) ApplyBatchTarget(e);
             y = SectionHeader(w, y, "BO_SecBillOptions".Translate());
             string[] modes = { "BO_ModeDefault", "BO_ModeCount", "BO_ModeTarget", "BO_ModeForever" };
             float x = 0f;
@@ -171,11 +184,12 @@ namespace BillOrganizer
                 if (x + cw > w) { x = 0f; y += 28f; }
                 if (Ui.Chip(new Rect(x, y, cw, 24f), label, memo.cfgMode == i, (modes[i] + "Tip").Translate()) && memo.cfgMode != i)
                 {
-                    // repetitions and items are different units: 200 items must not become 200 repetitions. Start over at one unit (1x step).
+                    // repetitions and items are different units: 200 items must not become 200 repetitions. Each mode keeps its own value
+                    // for this recipe (remembered, else one unit).
+                    memo.SaveQty();
                     memo.cfgMode = i;
-                    memo.cfgQty = i == 2 ? e.TargetStep : 1;
-                    memo.cfgAuto = true;
-                    qtyMark = 0;
+                    LoadQty(e);
+                    qtyMark = MarkFor(memo.cfgQty, QtyUnit(e, i));
                 }
                 x += cw + 4f;
             }

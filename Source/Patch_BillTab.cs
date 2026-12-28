@@ -273,7 +273,8 @@ namespace BillOrganizer
         {
             if (e == null) return;
             if (stack.Count >= BillStack.MaxCount) { Messages.Message("BO_StackFull".Translate(), MessageTypeDefOf.RejectInput, false); return; }
-            var o = new AddOptions { mode = memo.cfgMode, qty = memo.cfgQty, qtyAuto = memo.cfgAuto || memo.cfgFor != e.key, times = detail.opts.times, stuffs = detail.stuffFor == e ? detail.opts.stuffs : null };
+            memo.QtyFor(e, out int qty, out bool qtyAuto);
+            var o = new AddOptions { mode = memo.cfgMode, qty = qty, qtyAuto = qtyAuto, times = detail.opts.times, stuffs = detail.stuffFor == e ? detail.opts.stuffs : null };
             int n = e.AddBill(stack, o);
             SoundDefOf.Click.PlayOneShotOnCamera();
             flash = n > 1 ? "BO_AddedN".Translate(n, e.label) : "BO_Added".Translate(e.label);

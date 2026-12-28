@@ -86,7 +86,7 @@ namespace BillOrganizer
             if (!pinnedRes.Remove(d.defName)) pinnedRes.Add(d.defName);
             Write();
         }
-        /// <summary>Per bench def: "bench|node|sort|desc|availFirst|onlyStock|cfgMode|cfgQty".</summary>
+        /// <summary>Per bench def: "bench|node|sort|desc|availFirst|onlyStock|cfgMode|cfgQty|cfgAuto". Only the mode carries over now: the quantity belongs to a recipe (Memo.cfgFor, session only), so the saved cfgQty is replaced by one unit when the first recipe shows.</summary>
         List<string> memoLines = new List<string>();
         readonly Dictionary<string, Window_RecipePicker.Memo> memos = new Dictionary<string, Window_RecipePicker.Memo>();
 

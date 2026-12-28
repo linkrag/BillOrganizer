@@ -553,7 +553,7 @@ namespace BillOrganizer
             {
                 if (bill is Bill_Production bp && o.mode > 0)
                 {
-                    if (o.mode == 1) { bp.repeatMode = BillRepeatModeDefOf.RepeatCount; bp.repeatCount = Mathf.Max(o.qty, 1); }
+                    if (o.mode == 1) { bp.repeatMode = BillRepeatModeDefOf.RepeatCount; bp.repeatCount = o.qtyAuto ? 1 : Mathf.Max(o.qty, 1); }
                     else if (o.mode == 2)
                     {
                         // never below one batch of this recipe; a value we set is one batch of this recipe, the player's value is kept

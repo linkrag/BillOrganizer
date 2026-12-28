@@ -62,6 +62,24 @@ namespace BillOrganizer
             /// <summary>Key of the recipe the "until X" value belongs to (session only, never saved). Items of one recipe mean nothing for
             /// another: another recipe, or the first one after loading, starts at one batch of its own.</summary>
             public string cfgFor;
+            /// <summary>Quantities the player chose per "recipe key|mode" this session (never saved): coming back to a recipe shows its
+            /// own value; a recipe never touched starts at one unit (1 repetition, one batch).</summary>
+            public readonly Dictionary<string, int> qtyByRecipe = new Dictionary<string, int>();
+
+            /// <summary>Keeps the shown value as the player's choice for its recipe (before the panel moves to another recipe or mode).</summary>
+            public void SaveQty()
+            {
+                if (cfgFor != null && !cfgAuto && (cfgMode == 1 || cfgMode == 2)) qtyByRecipe[cfgFor + "|" + cfgMode] = cfgQty;
+            }
+
+            /// <summary>The quantity a bill of <paramref name="e"/> gets in the current mode: the shown value when the panel is on it,
+            /// else what the player chose for it this session, else one unit (auto).</summary>
+            public void QtyFor(RecipeEntry e, out int qty, out bool auto)
+            {
+                if (cfgFor == e.key) { qty = cfgQty; auto = cfgAuto; return; }
+                auto = !qtyByRecipe.TryGetValue(e.key + "|" + cfgMode, out qty);
+                if (auto) qty = cfgMode == 2 ? e.TargetStep : 1;
+            }
         }
 
         // ------------------------------------------------------------ open
@@ -219,7 +237,8 @@ namespace BillOrganizer
                 Messages.Message("BO_StackFull".Translate(), MessageTypeDefOf.RejectInput, false);
                 return;
             }
-            var o = new AddOptions { mode = memo.cfgMode, qty = memo.cfgQty, qtyAuto = memo.cfgAuto || memo.cfgFor != selected.key, times = detail.opts.times, stuffs = detail.stuffFor == selected ? detail.opts.stuffs : null };
+            memo.QtyFor(selected, out int qty, out bool qtyAuto);
+            var o = new AddOptions { mode = memo.cfgMode, qty = qty, qtyAuto = qtyAuto, times = detail.opts.times, stuffs = detail.stuffFor == selected ? detail.opts.stuffs : null };
             int n = selected.AddBill(stack, o);
             SoundDefOf.Click.PlayOneShotOnCamera();
             flash = (n > 1 ? "BO_AddedN".Translate(n, selected.label) : "BO_Added".Translate(selected.label)); flashUntil = Time.realtimeSinceStartup + 2f;
