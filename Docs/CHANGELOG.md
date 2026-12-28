@@ -2,6 +2,10 @@
 
 Versioning: SemVer. 1.0.0 = first Steam Workshop publication (2026-11-07). MINOR = new feature, PATCH = fixes/tweaks. Before each Workshop upload, bump `<modVersion>` in `About/About.xml`, this file and the Changelog section of `Docs/WORKSHOP_DESCRIPTION.txt` together (player-facing text, English).
 
+## 1.4.4 (2026-12-27)
+- Fixed: clicking the inspect pane tabs (Gear, Log, Social...) where they sit over the resource list clicked the resource under them (selecting a stack and moving the camera) instead of opening the tab.
+- The resource list, the pinned panel and the vanilla readout no longer react (click, scroll, highlight, tooltip) under windows drawn on top of them, such as an open Gear tab or the Architect build buttons when the list is wide.
+
 ## 1.4.3 (2026-12-17)
 - Compatibility with [LFS] UI Rethemed: the "Babies" column (auto slaughter) and the "Task force" button (Work tab) now show inside its themed windows, in its own style. Its auto-slaughter window also counts protected babies like the vanilla one (out of Total and Young).
 - When UI Rethemed - Work has 24-hour schedules, the task force window warns that those schedules set the priority back for the colonists that have one.

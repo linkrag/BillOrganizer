@@ -54,6 +54,7 @@ namespace BillOrganizer
                 bool pinned = BillOrganizerMod.Settings.pinnedRes.Contains(thingDef.defName);
                 if (pinned) Ui.Glyph(new Rect(rect.xMax - 14f, rect.y + (rect.height - 11f) / 2f, 11f, 11f), Tex.Pin, Ui.Accent);
                 Event ev = Event.current;
+                if (ev.type == EventType.MouseDown && ReadoutInput.Blocked()) return;
                 if (ev.type == EventType.MouseDown && ev.button == 0 && ev.control && Mouse.IsOver(rect))
                 {
                     ev.Use();
@@ -95,6 +96,8 @@ namespace BillOrganizer
                 if (d != null && d.CountAsResource) defs.Add(d);
             }
             if (defs.Count == 0) return;
+            if (ReadoutInput.SkipInput()) return;
+            bool blocked = ReadoutInput.Blocked();
 
             float x = (Prefs.ResourceReadoutCategorized ? 130f : 124f);
             float h = RowH * (s.pinCollapsed ? 1 : defs.Count + 1);
@@ -104,11 +107,11 @@ namespace BillOrganizer
 
             // header: click to collapse
             var head = new Rect(panel.x, panel.y, panel.width, RowH);
-            if (Mouse.IsOver(head)) Ui.Box(head, new Color(1f, 1f, 1f, 0.06f));
+            if (!blocked && Mouse.IsOver(head)) Ui.Box(head, new Color(1f, 1f, 1f, 0.06f));
             Ui.Glyph(new Rect(head.x + 6f, head.y + 6f, 12f, 12f), Tex.Pin, Ui.Accent);
             Ui.Text_(new Rect(head.x + 24f, head.y, head.width - 30f, RowH), "BO_PinPanelTitle".Translate(defs.Count), Ui.Dim);
             Ui.Glyph(new Rect(head.xMax - 20f, head.y + (RowH - 12f) / 2f, 12f, 12f), s.pinCollapsed ? Tex.ArrowR : Tex.ArrowD, Ui.Dim);
-            TooltipHandler.TipRegion(head, "BO_PinPanelTip".Translate());
+            if (!blocked) TooltipHandler.TipRegion(head, "BO_PinPanelTip".Translate());
             if (Widgets.ButtonInvisible(head)) { s.pinCollapsed = !s.pinCollapsed; s.Write(); }
             if (s.pinCollapsed) return;
 
@@ -116,7 +119,8 @@ namespace BillOrganizer
             {
                 ThingDef d = defs[i];
                 var row = new Rect(panel.x, panel.y + RowH * (i + 1), panel.width, RowH);
-                if (Mouse.IsOver(row)) Ui.Box(row, new Color(1f, 1f, 1f, 0.08f));
+                bool rowOver = !blocked && Mouse.IsOver(row);
+                if (rowOver) Ui.Box(row, new Color(1f, 1f, 1f, 0.08f));
                 int count = map.resourceCounter.GetCount(d);
                 int min = s.MinOf(d);
                 Color c = min > 0 && count < min ? Ui.Bad : min > 0 && count < min * 3 / 2 ? Ui.Warn : Color.white;
@@ -126,9 +130,9 @@ namespace BillOrganizer
                 Ui.TextFit(new Rect(row.x + 30f, row.y, row.width - 34f - cw, RowH), d.LabelCap.ToString(), Ui.Dim);
                 Ui.Text_(new Rect(row.xMax - cw - 4f, row.y, cw, RowH), cnt, c, TextAnchor.MiddleRight);
                 ThingDef tipDef = d; int tipMin = min;
-                TooltipHandler.TipRegion(row, () => RowTip(tipDef, tipMin), 0x0B110100 + d.shortHash);
+                if (rowOver) TooltipHandler.TipRegion(row, () => RowTip(tipDef, tipMin), 0x0B110100 + d.shortHash);
                 Event ev = Event.current;
-                if (ev.type == EventType.MouseDown && Mouse.IsOver(row))
+                if (ev.type == EventType.MouseDown && rowOver)
                 {
                     if (ev.button == 1) { ev.Use(); OpenRowMenu(d); }
                     else if (ev.button == 0 && ev.control) { ev.Use(); s.TogglePinned(d); SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(); }
@@ -157,6 +161,47 @@ namespace BillOrganizer
             if (s.MinOf(d) > 0) list.Add(new FloatMenuOption("BO_PinClearMin".Translate(), () => s.SetMin(d, 0)));
             list.Add(new FloatMenuOption((s.pinnedRes.Contains(d.defName) ? "BO_PinRemove" : "BO_PinAdd").Translate(), () => s.TogglePinned(d)));
             Find.WindowStack.Add(new FloatMenu(list));
+        }
+    }
+
+    /// <summary>
+    /// The resource readout is drawn before the windows, so whatever it uses (MouseDown, ScrollWheel) never reaches what is drawn on
+    /// top of it. Mouse.IsOver only respects window rects, and the inspect pane tabs (Gear, Log...) sit 30 px above its window rect,
+    /// so they are checked here too. Any failure means "not blocked" (the old behaviour).
+    /// </summary>
+    public static class ReadoutInput
+    {
+        public static bool Blocked()
+        {
+            try
+            {
+                Vector2 p = UI.MousePositionOnUIInverted; // screen space, independent of the scroll view
+                if (Find.WindowStack.GetWindowAt(p) != null) return true;
+                // Architect: the designator grid (startX 210, outside any window) rises into the list's range from its 2nd row on
+                if (Find.MainTabsRoot.OpenTab == MainButtonDefOf.Architect)
+                {
+                    float gh = GizmoGridDrawer.HeightDrawnRecently;
+                    if (gh > 0f && p.x >= 210f && p.y >= UI.screenHeight - gh && p.y <= UI.screenHeight - 35f) return true;
+                }
+                // inspect pane tabs: 72 px each, right to left from the pane width, 30 px above the pane (vanilla finds it as IInspectPane too)
+                var insp = Find.WindowStack.WindowOfType<IInspectPane>();
+                if (insp == null || insp.CurTabs == null) return false;
+                int n = 0;
+                foreach (InspectTabBase t in insp.CurTabs) if (t != null && t.IsVisible && !t.Hidden) n++;
+                if (n == 0) return false;
+                float right = InspectPaneUtility.PaneWidthFor(insp), left = right - InspectPaneUtility.TabWidth * n;
+                var strip = new Rect(left, insp.PaneTopY - InspectPaneUtility.TabHeight, right - left, InspectPaneUtility.TabHeight);
+                return strip.Contains(p);
+            }
+            catch { return false; }
+        }
+
+        /// <summary>An event that starts an interaction (press or wheel) while the mouse is over something drawn on top: skip it.
+        /// MouseUp/MouseDrag still pass, so a press that started in the list cannot leave a hot control stuck.</summary>
+        public static bool SkipInput()
+        {
+            EventType t = Event.current.type;
+            return (t == EventType.MouseDown || t == EventType.ScrollWheel) && Blocked();
         }
     }
 

@@ -20,6 +20,7 @@ namespace BillOrganizer
         public static bool Failed;
         static readonly QuickSearchWidget search = new QuickSearchWidget();
         static Vector2 scroll;
+        static bool blocked; // the mouse is over something drawn on top of the list (this event)
 
         // cached view (rebuilt about 4x/s, or when the map / filter / sort changes)
         sealed class Row { public ThingDef def; public int count; public string label; public string group; }
@@ -151,6 +152,13 @@ namespace BillOrganizer
         static void Draw(Map map)
         {
             BillOrganizerSettings s = BillOrganizerMod.Settings;
+            if (ReadoutInput.SkipInput()) // a press or wheel over a window / the inspect tabs / the architect grid belongs to them
+            {
+                // QuickSearchWidget unfocuses itself on any outside press, but it is skipped now: do it here, or keys keep typing into it
+                if (Event.current.type == EventType.MouseDown && search.CurrentlyFocused()) search.Unfocus();
+                return;
+            }
+            blocked = ReadoutInput.Blocked();
             if (viewDirty || builtFor != map || Time.realtimeSinceStartup - lastBuild > 0.25f) Rebuild(map);
 
             Verse.Text.Font = GameFont.Small;
@@ -184,7 +192,7 @@ namespace BillOrganizer
         static void DrawHeader(Rect r, Line l)
         {
             BillOrganizerSettings s = BillOrganizerMod.Settings;
-            bool over = Mouse.IsOver(r);
+            bool over = !blocked && Mouse.IsOver(r);
             Ui.Box(r, over ? new Color(1f, 1f, 1f, 0.1f) : new Color(1f, 1f, 1f, 0.05f));
             Ui.Glyph(new Rect(r.x + 7f, r.y + (r.height - 12f) / 2f, 12f, 12f), l.open ? Tex.ArrowD : Tex.ArrowR, new Color(1f, 1f, 1f, 0.8f)); // same fold arrow as the recipe tree
             Color c = l.id == PinnedId ? Ui.Accent : new Color(1f, 1f, 1f, 0.85f);
@@ -204,7 +212,7 @@ namespace BillOrganizer
         {
             BillOrganizerSettings s = BillOrganizerMod.Settings;
             ThingDef d = row.def;
-            bool over = Mouse.IsOver(r);
+            bool over = !blocked && Mouse.IsOver(r);
             if (over) Ui.Box(r, new Color(1f, 1f, 1f, 0.09f));
             int min = s.MinOf(d);
             Color c = min > 0 && row.count < min ? Ui.Bad : min > 0 && row.count < min * 3 / 2 ? Ui.Warn : Color.white;
