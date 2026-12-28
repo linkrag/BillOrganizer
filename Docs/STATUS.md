@@ -29,6 +29,9 @@ Compila em 1.6 e 1.7 (3/nov/2026). **Nada foi testado no jogo ainda**; o visual 
 - **2º teste (7/dez, prints + `Player.log` sem erro/aviso nosso)**: Automático mostra a lista do RR+ com o aviso cinza e o painel de fixados desligado; "Sempre esta" mostra só a nossa lista (a do RR+ some). Desligada = lista do RR+ (print do 1º teste). Pronto para publicar.
 - Casos testados (com RR+ ativo): Automático = só a lista dele, sem painel nosso por cima; Sempre = só a nossa lista (a do RR+ some); Desligada = só a dele. Sem RR+: nossa lista igual a antes. Save com a lista desligada abre em "Desligada". `Player.log` no modo dev: linha "Resource readout replaced by another mod: Resource Readout+".
 
+## Descrição da Oficina recusada (28/dez/2026)
+- O usuário colou a `WORKSHOP_DESCRIPTION.txt` e a Steam recusou: 7.922 bytes com LF, mas 8.025 com CRLF (como o navegador envia). Changelog antigo condensado (1.4.0 em 1 bullet; 1.3.0-1.3.1 juntas): pior caso 7.176 bytes. **Colar de novo: pendente com o usuário.**
+
 ## Total de itens ao lado das Cópias (28/dez/2026, mesma 1.4.5) - instalado (1.6 e 1.7), **NÃO testado no jogo**
 - Relato do usuário: Cópias e "Fazer X vezes" andavam de 1 em 1 numa receita x4 e pareciam errados. Está certo (cópias = tarefas; vezes = lotes, como no vanilla), mas a tela não dizia isso. Combinado com o usuário: mostrar o total em itens.
 - **Feito**: na linha de Cópias, em "Padrão" e "Fazer X vezes", texto "= N itens" (cópias x vezes x itens por vez; Padrão = 1 vez) e tooltip com a conta e a explicação do passo. Na linha de Vezes não cabe (presets e Máx ocupam a largura). Some quando o total é 1. Keyed `BO_ItemsTotal`/`BO_ItemsTotalTip` EN e PT-BR.

@@ -82,22 +82,11 @@
 [/list]
 [b]1.4.0[/b] (2026-11-15)
 [list]
-[*]New: several materials per bill without the vanilla dialog. Click the material button for a compact list with stock; right click (or "Pick several...") for a checklist with All / None / Default; drag over the boxes to set many at once.
-[*]Meals, drugs and other bills choose their ingredients the same way, with search and collapsible category groups for long lists.
-[*]Ctrl+click in the details' materials list adds or removes one. "Can make" counts all allowed choices.
+[*]New: several materials or ingredients per bill (compact list with stock, checklist with search and groups), no vanilla dialog needed.
 [/list]
-[b]1.3.1[/b] (2026-11-15)
+[b]1.3.0 - 1.3.1[/b] (2026-11-13 to 11-15)
 [list]
-[*]Fixed: operations from a colonist's Operations tab made bills without a body part. They use the vanilla menu now; broken saved bills are removed.
-[/list]
-[b]1.3.0[/b] (2026-11-13)
-[list]
-[*]New Work task force: raise work types on many colonists for a set time, then priorities return automatically.
-[*]Priorities you change by hand are kept; end it early or take out a single colonist. Saved with the game.
-[*]Optional "interrupt current work" switches colonists over at once, never cutting rescues, treatment or firefighting.
-[*]New Babies column in auto slaughter: babies are protected by default and left out of the limits.
-[*]Until X now steps by what one craft makes (5 for x5 shells), also in vanilla and other mods' bill lists.
-[*]Bill targets snap to whole batches, including new bills, saved bills and Max.
-[*]Task force, baby column and batch stepping can each be turned off in mod settings.
+[*]New: Work task force (temporary priorities that return by themselves) and a Babies column in auto slaughter.
+[*]Until X steps by what one craft makes, in every bill list. Fixed operations made from a colonist's tab.
 [/list]
 [b]1.0.0 - 1.2.1[/b] (2026-11-07 to 11-12): first release, bonuses and effects, copy queue, presets, compact tab polish.
