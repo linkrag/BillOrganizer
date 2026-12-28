@@ -394,6 +394,7 @@
 	<BO_TFInterrupt>Interrupt current work</BO_TFInterrupt>
 	<BO_TFInterruptTip>Colonists doing ordinary work of a lower priority drop it and pick the task force work right away. Never interrupted: eating, sleeping, doctor work (rescue, tending, surgery), patients in bed, firefighting, emergencies, colonists carrying someone, drafted colonists and orders you gave by hand.</BO_TFInterruptTip>
 	<BO_TFManualOff>Manual priorities are off: without them the task force can only turn the work on (no priority 1).</BO_TFManualOff>
+	<BO_TFLfsTimed>UI Rethemed - Work has 24-hour schedules: colonists with a schedule get its priority back every few seconds, which undoes the task force for them.</BO_TFLfsTimed>
 	<BO_TFTurnOnManual>Turn on manual priorities</BO_TFTurnOnManual>
 	<BO_TFTurnOnManualTip>The same as the "Manual priorities" checkbox of the Work tab. It stays on after the task force.</BO_TFTurnOnManualTip>
 	<BO_TFColonists>Colonists</BO_TFColonists>

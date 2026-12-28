@@ -40,9 +40,27 @@ namespace BillOrganizer
             }
             catch (Exception e)
             {
-                Log.ErrorOnce("[BillOrganizer] Auto slaughter baby filter failed (vanilla rule used): " + e.Message, 0x0B110030);
+                // a warning, not an error: this runs inside UI Rethemed's window too, and an error there turns its theme off
+                Log.WarningOnce("[BillOrganizer] Auto slaughter baby filter failed (vanilla rule used): " + e.Message, 0x0B110030);
                 return true;
             }
+        }
+
+        /// <summary>Babies of this animal that the auto-slaughter windows count (vanilla and UI Rethemed use the same filters:
+        /// CanEverAutoSlaughter, bonded left out unless allowed). Both windows count a baby as young (not reproductive) and in the total.</summary>
+        public static int CountBabies(Map map, ThingDef animal, bool allowBonded, out int males, out int females)
+        {
+            males = females = 0;
+            int babies = 0;
+            foreach (Pawn p in map.mapPawns.SpawnedColonyAnimals)
+            {
+                if (p.def != animal || !AutoSlaughterManager.CanEverAutoSlaughter(p) || !IsBaby(p)) continue;
+                if (!allowBonded && p.relations != null && p.relations.GetDirectRelationsCount(PawnRelationDefOf.Bond) > 0) continue; // not counted there
+                babies++;
+                if (p.gender == Gender.Male) males++;
+                else if (p.gender == Gender.Female) females++;
+            }
+            return babies;
         }
 
         /// <summary>Babies of each animal that the window can count (same filters as vanilla), filled by the CountPlayerAnimals postfix.</summary>
@@ -155,18 +173,13 @@ namespace BillOrganizer
             if (failed || !AutoSlaughterBabies.On) return;
             try
             {
-                bool allowed = MapComponent_SlaughterBabies.Allowed(map, animal);
-                int babies = 0;
-                foreach (Pawn p in map.mapPawns.SpawnedColonyAnimals)
+                int babies = AutoSlaughterBabies.CountBabies(map, animal, config.allowSlaughterBonded, out int males, out int females);
+                if (babies > 0 && !MapComponent_SlaughterBabies.Allowed(map, animal))
                 {
-                    if (p.def != animal || !AutoSlaughterManager.CanEverAutoSlaughter(p) || !AutoSlaughterBabies.IsBaby(p)) continue;
-                    if (!config.allowSlaughterBonded && p.relations != null && p.relations.GetDirectRelationsCount(PawnRelationDefOf.Bond) > 0) continue; // vanilla did not count it
-                    babies++;
-                    if (allowed) continue;
-                    // vanilla counted it as young (not reproductive) and in the total
-                    if (p.gender == Gender.Male) currentMalesYoung--;
-                    else if (p.gender == Gender.Female) currentFemalesYoung--;
-                    currentTotal--;
+                    // vanilla counted them as young (not reproductive) and in the total
+                    currentMalesYoung -= males;
+                    currentFemalesYoung -= females;
+                    currentTotal -= babies;
                 }
                 AutoSlaughterBabies.babyCounts[animal] = babies;
             }

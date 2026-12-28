@@ -3,7 +3,7 @@
   <name>Colony Organizer (Bill Organizer)</name>
   <author>Felipe</author>
   <packageId>linkrag.billorganizer</packageId>
-  <modVersion>1.4.2</modVersion>
+  <modVersion>1.4.3</modVersion>
   <supportedVersions>
     <li>1.6</li>
     <li>1.7</li>
@@ -22,7 +22,7 @@
 - Work task force: a "Task force" button on the Work tab puts many colonists on a work type (e.g. Handling at 1) for a few hours, then gives each one back the priority they had.
 - Auto slaughter: a "Babies" column keeps babies (about 20% of the meat) out of slaughter and out of the limits.
 
-Works with Combat Extended (armor in mm RHA, ammunition and magazine from the ammo set). Nice Bill Tab replaces the whole bill tab: while its tab replacement is on, open this window with the workbench button. Dubs Mint Menus only adds a side panel and works together with it.
+Works with Combat Extended (armor in mm RHA, ammunition and magazine from the ammo set). Nice Bill Tab replaces the whole bill tab: while its tab replacement is on, open this window with the workbench button. Dubs Mint Menus only adds a side panel and works together with it. [LFS] UI Rethemed: the Babies column and the Task force button also show in its themed windows.
 
 Requires Harmony.</description>
   <modDependencies>
@@ -44,5 +44,8 @@ Requires Harmony.</description>
     <li>CETeam.CombatExtended</li>
     <li>Dubwise.DubsMintMenus</li>
     <li>Andromeda.NiceBillTab</li>
+    <li>LazyFridayStudio.UIRethemed.Core</li>
+    <li>LazyFridayStudio.UIRethemed.Animals</li>
+    <li>LazyFridayStudio.UIRethemed.Work</li>
   </loadAfter>
 </ModMetaData>

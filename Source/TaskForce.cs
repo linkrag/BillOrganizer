@@ -251,11 +251,35 @@ namespace BillOrganizer
     [HarmonyPatch(typeof(MainTabWindow_Work), nameof(MainTabWindow_Work.DoWindowContents))]
     public static class Patch_WorkTab
     {
-        static void Postfix(Rect rect)
+        /// <summary>UI Rethemed - Work draws this tab itself (its prefix skips the vanilla contents); our button then goes into its
+        /// title bar (<see cref="Patch_LfsWorkTaskForce"/>), not over it.</summary>
+        static void Postfix(MainTabWindow_Work __instance, Rect rect)
         {
             if (BillOrganizerMod.Settings == null || !BillOrganizerMod.Settings.taskForce || Event.current.type == EventType.Layout) return;
+            if (LfsCompat.WorkThemed(__instance)) return;
             try { Draw(rect); }
             catch (Exception e) { Log.ErrorOnce("[BillOrganizer] Task force button failed: " + e.Message, 0x0B110043); }
+        }
+
+        // shared with the UI Rethemed title bar button
+        public static string ButtonLabel(IReadOnlyList<TaskForce> active) =>
+            active.Count > 0 ? "BO_TFButton".Translate() + " (" + active.Count + ")" : "BO_TFButton".Translate().ToString();
+
+        public static string ButtonTip(IReadOnlyList<TaskForce> active)
+        {
+            string tip = "BO_TFButtonTip".Translate();
+            if (active.Count > 0) tip += "\n\n" + string.Join("\n\n", active.Select(f => f.Tip()));
+            return tip;
+        }
+
+        /// <summary>The task force that ends first (status line and "End").</summary>
+        public static TaskForce First(IReadOnlyList<TaskForce> active) => active.OrderBy(f => f.endTick).First();
+
+        public static string StatusLine(IReadOnlyList<TaskForce> active, TaskForce first)
+        {
+            string status = "BO_TFActiveLine".Translate(first.WorksLabel, first.PawnCount, first.LeftLabel);
+            if (active.Count > 1) status += " (+" + (active.Count - 1) + ")";
+            return status;
         }
 
         static void Draw(Rect rect)
@@ -263,26 +287,22 @@ namespace BillOrganizer
             GameFont of = Text.Font; TextAnchor oa = Text.Anchor;
             Text.Font = GameFont.Small;
             IReadOnlyList<TaskForce> active = TaskForceManager.Active;
-            string label = "BO_TFButton".Translate();
-            if (active.Count > 0) label += " (" + active.Count + ")";
+            string label = ButtonLabel(active);
             float w = Mathf.Min(Text.CalcSize(label).x + 20f, 210f);
             var btn = new Rect(rect.x + 155f, rect.y + 4f, w, 28f);
-            string tip = "BO_TFButtonTip".Translate();
-            if (active.Count > 0) tip += "\n\n" + string.Join("\n\n", active.Select(f => f.Tip()));
-            TooltipHandler.TipRegion(btn, tip);
+            TooltipHandler.TipRegion(btn, ButtonTip(active));
             if (Widgets.ButtonText(btn, label)) Find.WindowStack.Add(new Dialog_TaskForce());
 
             if (active.Count > 0)
             {
-                TaskForce first = active.OrderBy(f => f.endTick).First();
+                TaskForce first = First(active);
                 string endLabel = "BO_TFEnd".Translate();
                 float endW = Text.CalcSize(endLabel).x + 16f;
                 var area = new Rect(800f, rect.y + 4f, rect.xMax - 800f - 8f, 28f);
                 if (area.width >= endW + 120f)
                 {
                     var endBtn = new Rect(area.xMax - endW, area.y, endW, 28f);
-                    string status = "BO_TFActiveLine".Translate(first.WorksLabel, first.PawnCount, first.LeftLabel);
-                    if (active.Count > 1) status += " (+" + (active.Count - 1) + ")";
+                    string status = StatusLine(active, first);
                     var textR = new Rect(area.x, area.y, area.width - endW - 6f, 28f);
                     Ui.TextFit(textR, status, Ui.Accent, TextAnchor.MiddleRight);
                     TooltipHandler.TipRegion(textR, string.Join("\n\n", active.Select(f => f.Tip())));

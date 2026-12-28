@@ -25,6 +25,9 @@ namespace BillOrganizer
 
         public override Vector2 InitialSize => new Vector2(880f, 700f);
 
+        /// <summary>UI Rethemed - Work has 24-hour schedules (they set priorities back): warning in the options.</summary>
+        bool lfsSchedules;
+
         public Dialog_TaskForce()
         {
             doCloseX = true;
@@ -82,7 +85,9 @@ namespace BillOrganizer
             y += 24f;
 
             bool manual = Find.PlaySettings.useWorkPriorities;
-            float optsH = (manual || turnOnManual ? 56f : 0f) + 82f + 30f + (manual ? 0f : WarnHeight(r.width) + 30f);
+            lfsSchedules = LfsCompat.WorkSchedulesActive; // once per frame, used again by the options panel
+            float optsH = (manual || turnOnManual ? 56f : 0f) + 82f + 30f + (manual ? 0f : WarnHeight(r.width) + 30f)
+                + (lfsSchedules ? WarnHeight(r.width, "BO_TFLfsTimed") + 4f : 0f);
             var list = new Rect(r.x, y, r.width, Mathf.Max(80f, r.yMax - y - optsH - 6f));
             var view = new Rect(0f, 0f, list.width - 16f, allWorks.Count * 24f);
             Widgets.BeginScrollView(list, ref workScroll, view);
@@ -136,15 +141,23 @@ namespace BillOrganizer
                 var mr = new Rect(r.x, y, r.width, 24f);
                 Widgets.CheckboxLabeled(mr, "BO_TFTurnOnManual".Translate(), ref turnOnManual);
                 TooltipHandler.TipRegion(mr, "BO_TFTurnOnManualTip".Translate());
+                y += 30f;
+            }
+
+            if (lfsSchedules)
+            {
+                // UI Rethemed - Work 24-hour schedules set priorities every 250 ticks and would undo the task force for those colonists
+                float wh = WarnHeight(r.width, "BO_TFLfsTimed");
+                Ui.Text_(new Rect(r.x, y, r.width, wh), "BO_TFLfsTimed".Translate(), Ui.Warn, TextAnchor.UpperLeft, GameFont.Tiny, true);
             }
         }
 
-        /// <summary>Height of the wrapped "manual priorities off" warning (measured, it wraps differently per language).</summary>
-        static float WarnHeight(float width)
+        /// <summary>Height of a wrapped warning (measured, it wraps differently per language).</summary>
+        static float WarnHeight(float width, string key = "BO_TFManualOff")
         {
             GameFont of = Text.Font; bool ow = Text.WordWrap;
             Text.Font = GameFont.Tiny; Text.WordWrap = true;
-            float h = Text.CalcHeight("BO_TFManualOff".Translate(), width) + 4f;
+            float h = Text.CalcHeight(key.Translate(), width) + 4f;
             Text.Font = of; Text.WordWrap = ow;
             return h;
         }

@@ -47,6 +47,7 @@
 [*][b]Combat Extended[/b] (optional): armor in mm RHA / MPa, ammo stats and the weapons that use each round.
 [*][b]Nice Bill Tab[/b]: use the "Recipes" button on any workbench while its tab replacement is on.
 [*][b]Dubs Mint Menus[/b]: works alongside.
+[*][b][LFS] UI Rethemed[/b]: the Babies column and the Task force button show in its themed windows.
 [*][b]Resource Readout+[/b] (or any mod that replaces the resource list): our list steps aside automatically.
 [*]Small benches keep the vanilla menu (threshold in mod settings). The extras (compact tab, linked benches, task force, baby column, resource list) can each be turned off in the mod settings.
 [/list]
@@ -54,10 +55,14 @@
 [b]Requires:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
 [b]Load order:[/b] after Harmony and the mods above (sorted automatically).
 [b]Versions:[/b] RimWorld 1.6 and 1.7
-[b]Mod version:[/b] 1.4.2 (2026-12-07), see the changelog below.
+[b]Mod version:[/b] 1.4.3 (2026-12-17), see the changelog below.
 [b]Languages:[/b] English, Portuguese (Brazil)
 
 [h2]Changelog[/h2]
+[b]1.4.3[/b] (2026-12-17)
+[list]
+[*]Compatible with [LFS] UI Rethemed: Babies column and Task force button in its themed auto-slaughter window and Work tab.
+[/list]
 [b]1.4.2[/b] (2026-12-07)
 [list]
 [*]The resource list and pinned panel step aside when another mod (e.g. Resource Readout+) replaces the resource list. Option: Automatic / Always / Off.
@@ -91,16 +96,4 @@
 [list]
 [*]Compact tab: own paste button and close header; locked recipes hidden; bonus columns follow the search; compare names no longer cut.
 [/list]
-[b]1.2.0[/b] (2026-11-11)
-[list]
-[*]New Bonuses and effects (equipped stats, abilities, shields, implants, mech and drug effects) in details, compare, list and columns; search with +.
-[*]Presets set then add; +/- moves one unit; Ctrl/Shift tooltips fixed; queue card +/- by whole batches.
-[/list]
-[b]1.1.0[/b] (2026-11-10)
-[list]
-[*]New Copy queue; presets as multiples (1x, 5x, 25x, 50x); mode switch resets the amount; fixed disappearing mod settings.
-[/list]
-[b]1.0.0[/b] (2026-11-07)
-[list]
-[*]First Steam Workshop release, with the features described above.
-[/list]
+[b]1.0.0 - 1.2.0[/b] (2026-11-07 to 11-11): first release, bonuses and effects, copy queue, presets.

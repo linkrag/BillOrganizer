@@ -394,6 +394,7 @@
 	<BO_TFInterrupt>Interromper o trabalho atual</BO_TFInterrupt>
 	<BO_TFInterruptTip>Colonos fazendo trabalho comum de prioridade menor largam e pegam o trabalho da força-tarefa na hora. Nunca são interrompidos: comer, dormir, trabalho de médico (resgate, tratamento, cirurgia), pacientes na cama, combate a incêndio, emergências, quem está carregando alguém, colonos convocados e ordens que você deu à mão.</BO_TFInterruptTip>
 	<BO_TFManualOff>Prioridades manuais desligadas: sem elas a força-tarefa só consegue ligar o trabalho (sem prioridade 1).</BO_TFManualOff>
+	<BO_TFLfsTimed>O UI Rethemed - Work tem horários de 24h: colonos com horário voltam à prioridade dele a cada poucos segundos, o que desfaz a força-tarefa para eles.</BO_TFLfsTimed>
 	<BO_TFTurnOnManual>Ligar prioridades manuais</BO_TFTurnOnManual>
 	<BO_TFTurnOnManualTip>O mesmo que a caixa "Prioridades manuais" da aba Trabalho. Continua ligada depois da força-tarefa.</BO_TFTurnOnManualTip>
 	<BO_TFColonists>Colonos</BO_TFColonists>
