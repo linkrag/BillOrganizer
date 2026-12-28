@@ -1,5 +1,6 @@
 # Decisões
 
+- **Docs enxutos** (28/dez/2026, pedido do usuário para economizar contexto): `STATUS.md` só com o que está aberto; o confirmado vai para `Docs/archive/STATUS_<ano>.md`, consultado só por busca; estado não se repete em `AGENTS.md`/`CLAUDE.md`. Motivo: o histórico era lido em toda sessão e as cópias se contradiziam. Limites conferidos por `_tools/check_docs.py`.
 - **Fonte fora de `Mods`** (7/nov/2026, escolha do usuário entre as opções): o fonte e os docs ficam em `RimWorld/_dev/src/<mod>`; `Mods/<mod>` é cópia gerada pelo deploy (só About, LoadFolders.xml, 1.6, Bin), e o upload continua pelo botão do jogo. Alternativa recusada: manter tudo e publicar pelo SteamCMD a partir de uma cópia limpa (exige login no SteamCMD e proíbe o botão do jogo).
 - **Janela própria com layout parecido com o Nice Bill Tab, sem copiar código ou arte** (2/nov): o usuário gosta do visual dele e do Dubs; as DLLs são fechadas e de outros autores, então só a ideia (lista + painel de detalhe + barras) foi reaproveitada. Paleta, texturas e código são nossos.
 - **Compat com o Nice Bill Tab por um botão na bancada, não por hook nas funções dele** (3/nov): o Nice não tem API pública nem licença de reuso e troca o `FillTab` inteiro. Só lemos a flag `EnabledMod` (reflexão). Os outros mods "Nice" não tocam em bills.

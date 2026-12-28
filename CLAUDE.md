@@ -1,4 +1,4 @@
 @AGENTS.md
 
-## Regra obrigatória: manter docs, versão e changelog atualizados
-Siga a tabela **"O que atualizar, onde e quando"** do `CLAUDE.md` do workspace (`_dev/src/CLAUDE.md`, um nível acima, carregado junto). Toda implementação ou modificação só termina depois de atualizar, no mesmo passo/commit, os arquivos afetados deste mod: `Docs/STATUS.md`, `DECISIONS`, `HISTORY`, `CHANGELOG`, `WORKSHOP_DESCRIPTION.txt`, `README.md`, `AGENTS.md`, `About/About.xml`. Mudança visível ao jogador também atualiza a versão nos três lugares juntos: `Docs/CHANGELOG.md`, `<modVersion>` no `About/About.xml` e a seção "Changelog" + linha "Mod version" da `Docs/WORKSHOP_DESCRIPTION.txt`. Na resposta final, diga quais docs foram atualizados e o que fica com o usuário (testar, colar a descrição, atualizar na Oficina).
+## Regra obrigatória
+Toda mudança segue a tabela "o que atualizar, onde e quando" e a regra "Docs enxutos" do `CLAUDE.md` do workspace (`_dev/src/CLAUDE.md`, um nível acima, carregado junto).
