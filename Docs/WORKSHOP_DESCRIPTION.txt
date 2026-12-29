@@ -55,10 +55,15 @@
 [b]Requires:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
 [b]Load order:[/b] after Harmony and the mods above (sorted automatically).
 [b]Versions:[/b] RimWorld 1.6 and 1.7
-[b]Mod version:[/b] 1.4.5 (2026-12-28), see the changelog below.
+[b]Mod version:[/b] 1.4.6 (2026-12-29), see the changelog below.
 [b]Languages:[/b] English, Portuguese (Brazil)
 
 [h2]Changelog[/h2]
+[b]1.4.6[/b] (2026-12-29)
+[list]
+[*]"+N more materials" opens the whole list: click any material to see the item's stats with it.
+[*]Materials a recipe already takes as a fixed ingredient are no longer offered as its material, and picking materials in the queue now blocks them.
+[/list]
 [b]1.4.5[/b] (2026-12-28)
 [list]
 [*]New: apparel grouped by layer (skin, middle, outer...) and a Layer filter above the list. Rows and details show the layers and body parts.

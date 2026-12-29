@@ -174,3 +174,9 @@ O pedido do usuário é não mostrar item bloqueado ou que não existe mais. Por
 - Patches: cada classe resolve o próprio alvo e o `Prepare()` checa; um alvo null faria o `PatchAll` parar no meio.
 - Força-tarefa x horários de 24h do LFS Work: os horários dele (`WorkSchedules`, sempre que existe algum, independente da vista "timed") reescrevem a prioridade a cada 250 ticks para quem tem horário. Não brigamos com isso (seria mexer no componente dele); só avisamos no diálogo.
 - **Lista de recursos x abas da inspeção: bloquear a entrada, não encurtar a lista** (27/dez/2026): encurtar a lista quando há seleção faria ela pular de altura a cada clique no mapa e não resolveria janelas maiores (aba Gear aberta). `ReadoutInput` pula só MouseDown e ScrollWheel (MouseUp/Drag passam para não prender `hotControl`) e apaga hover/tooltip sob janelas e sob a faixa das abas.
+
+## Material que já é ingrediente fixo (29/dez/2026)
+- **Some como escolha em todas as receitas** (escolha do usuário, avisado de que o jogo aceita: gorka = 30 devilstrand fixos + 110 de qualquer tecido, inclusive devilstrand). Alcance medido nas defs dos mods ativos: ~35 receitas (gorka, flak helmet de Plasteel, chainsword/power sword, itens Wolfein). Mais restrito que o jogo, de propósito.
+- Com materiais escolhidos, o escondido é desligado no filtro; em "Qualquer (padrão)" fica o padrão do jogo (ainda pode ser usado).
+- Mechanoid wool, Wolfein Composite Fabric e Rough wool são `Fabric` nas defs: continuam na lista.
+- **"+N materiais" expande no clique** (escolha do usuário) em vez de mostrar sempre os que há em estoque.

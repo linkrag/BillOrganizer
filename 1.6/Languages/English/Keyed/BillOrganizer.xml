@@ -62,6 +62,8 @@
 	<BO_BestOnBench>Best of this kind on this bench: {0}</BO_BestOnBench>
 	<BO_SecMaterials>Materials</BO_SecMaterials>
 	<BO_MoreMaterials>+{0} more materials</BO_MoreMaterials>
+	<BO_LessMaterials>Show fewer materials</BO_LessMaterials>
+	<BO_MoreMaterialsTip>Click: show every material of this recipe, or only the best ones. Click a material to see the item's stats with it; that also sets the material of the next bill you add, not of the bills already in the queue.</BO_MoreMaterialsTip>
 	<BO_BestInStockHint>Highlighted: the best material you have enough of.</BO_BestInStockHint>
 	<BO_SecIngredients>Requirements</BO_SecIngredients>
 	<BO_SingleMaterial>One material is used for the whole item (no mixing).</BO_SingleMaterial>

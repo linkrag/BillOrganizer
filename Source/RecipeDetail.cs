@@ -31,7 +31,9 @@ namespace BillOrganizer
         readonly List<RecipeEntry> pinned = new List<RecipeEntry>();
         readonly Dictionary<string, float> kindMax = new Dictionary<string, float>();
         string matStat = "sharp";
-        bool diffOnly, descExpanded;
+        bool diffOnly, descExpanded, matsExpanded;
+        /// <summary>Rows of the materials table before "+N more materials" is clicked.</summary>
+        const int MatRows = 7;
         RecipeEntry selected;
 
         /// <summary>What the panel adds with: copies and material (repeat mode / quantity live in the memo).</summary>
@@ -50,7 +52,7 @@ namespace BillOrganizer
         /// <param name="box">false when the host already drew the panel box around it (compact tab: header row above the detail)</param>
         public void Draw(Rect r, RecipeEntry current, bool box = true)
         {
-            if (current != selected) { detailScroll = Vector2.zero; descExpanded = false; } // a new recipe starts at the top, description folded
+            if (current != selected) { detailScroll = Vector2.zero; descExpanded = matsExpanded = false; } // a new recipe starts at the top, description folded
             selected = current;
             if (box) Ui.PanelBox(r);
             Rect outR = r.ContractedBy(8f);
@@ -609,7 +611,7 @@ namespace BillOrganizer
                 bool inStock = have >= need && have >= 0;
                 bool best = inStock && !marked;
                 bool isPicked = stuffFor == e && opts.stuffs != null && opts.stuffs.Contains(m.stuff);
-                if (shownRows >= 7 && !best && !isPicked) continue;
+                if (!matsExpanded && shownRows >= MatRows && !best && !isPicked) continue;
                 if (best) marked = true;
                 var row = new Rect(0f, y, w, 22f);
                 if (best) Ui.Box(row, new Color(Ui.Good.r, Ui.Good.g, Ui.Good.b, 0.14f));
@@ -641,7 +643,19 @@ namespace BillOrganizer
                 y += 22f;
                 shownRows++;
             }
-            if (e.materials.Count > shownRows) { Ui.Text_(new Rect(0f, y, w, 18f), "BO_MoreMaterials".Translate(e.materials.Count - shownRows), Ui.Faint); y += 20f; }
+            int more = e.materials.Count - shownRows;
+            if (more > 0 || (matsExpanded && e.materials.Count > MatRows))
+            {
+                // click: the whole list, so any material (cloth...) can be clicked to see its stats; again: back to the best ones
+                var mr = new Rect(0f, y, w, 22f);
+                bool over = Mouse.IsOver(mr);
+                if (over) Ui.Box(mr, Ui.Hover);
+                Ui.Glyph(new Rect(5f, y + 5f, 12f, 12f), matsExpanded ? Tex.ArrowD : Tex.ArrowR, over ? Ui.Accent : Ui.Dim);
+                Ui.TextFit(new Rect(24f, y, w - 24f, 22f), matsExpanded ? "BO_LessMaterials".Translate() : "BO_MoreMaterials".Translate(more), over ? Ui.Accent : Ui.Dim);
+                TooltipHandler.TipRegion(mr, "BO_MoreMaterialsTip".Translate());
+                if (Widgets.ButtonInvisible(mr)) { matsExpanded = !matsExpanded; SoundDefOf.Tick_Tiny.PlayOneShotOnCamera(); }
+                y += 24f;
+            }
             Ui.Text_(new Rect(0f, y, w, 18f), "BO_BestInStockHint".Translate(), Ui.Faint);
             y += 18f;
             Ui.TextFit(new Rect(0f, y, w, 18f), "BO_MatTableHint".Translate(), Ui.Faint); // the click / Ctrl+click of the rows, not only in their tip

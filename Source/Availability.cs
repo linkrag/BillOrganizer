@@ -181,7 +181,7 @@ namespace BillOrganizer
                 bool known = false;
                 foreach (ThingDef d in i.defs)
                 {
-                    if (restricted && choice.Contains(d) && !picked.Contains(d)) continue;
+                    if (restricted && (choice.Contains(d) || e.Hidden.Contains(d)) && !picked.Contains(d)) continue;
                     int c = Count(d);
                     if (c < 0) continue;
                     known = true;

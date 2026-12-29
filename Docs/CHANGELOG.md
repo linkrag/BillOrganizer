@@ -2,6 +2,11 @@
 
 Versioning: SemVer. 1.0.0 = first Steam Workshop publication (2026-11-07). MINOR = new feature, PATCH = fixes/tweaks. Before each Workshop upload, bump `<modVersion>` in `About/About.xml`, this file and the Changelog section of `Docs/WORKSHOP_DESCRIPTION.txt` together (player-facing text, English).
 
+## 1.4.6 (2026-12-29)
+- "+N more materials" in the details is now a button: it opens the whole list, so you can click any material (cloth...) and see the item's stats with it.
+- A material the recipe already takes as a fixed ingredient (devilstrand on the gorka) is no longer offered as the item's material, in the details or in the queue.
+- Fixed: after picking materials for a bill in the queue, colonists could still use such a hidden material. Bills already in the queue keep their settings until you pick a material again.
+
 ## 1.4.5 (2026-12-28)
 - New: apparel by layer. Torso, legs, hands, feet and accessories split by the game's own layers (skin, middle, outer, utility, modded ones) when the bench has enough of them; this replaces Armor / Outerwear / Clothes.
 - New: "Layer" filter above the recipe list, with counts. An item shows in every layer it takes (marine armor in middle and in outer).

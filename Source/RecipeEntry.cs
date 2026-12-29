@@ -493,9 +493,15 @@ namespace BillOrganizer
             ThingFilter fixedF = recipe.fixedIngredientFilter, defF = recipe.defaultIngredientFilter;
             if (fixedF != null && fixedF.AllowedDefCount > 0 && !fixedF.Allows(s)) return false;
             if (defF != null && !defF.Allows(s)) return false;
+            if (Hidden.Contains(s)) return false;
             foreach (IngredientCount i in recipe.ingredients) if (i.filter.Allows(s)) return true;
             return false;
         }
+
+        HashSet<ThingDef> hidden;
+
+        /// <summary><see cref="HiddenStuffs"/> of this recipe (cached).</summary>
+        public HashSet<ThingDef> Hidden => hidden ?? (hidden = HiddenStuffs(recipe, product));
 
         // ---------------------------------------------------------------- ingredients
 
@@ -577,6 +583,8 @@ namespace BillOrganizer
                     HashSet<ThingDef> cands = ChoiceSet;
                     foreach (ThingDef d in bill.ingredientFilter.AllowedThingDefs.ToList())
                         if (cands.Contains(d) && !o.stuffs.Contains(d)) bill.ingredientFilter.SetAllow(d, false);
+                    // never shown as a choice, so it must not stay allowed behind the player's pick (the fixed line still takes it)
+                    foreach (ThingDef d in Hidden) if (!o.stuffs.Contains(d)) bill.ingredientFilter.SetAllow(d, false);
                     foreach (ThingDef s in o.stuffs) bill.ingredientFilter.SetAllow(s, true);
                     // automatic name with one or two materials; with more the vanilla name stays (the queue chip shows them)
                     if (BillOrganizerMod.Settings.autoName && bill is IRenameable ren && o.stuffs.Count >= 1 && o.stuffs.Count <= 2)
@@ -614,8 +622,8 @@ namespace BillOrganizer
         }
 
         /// <summary>
-        /// Defs a fixed line of the recipe takes: Bill.IsFixedOrAllowedIngredient accepts them before it reads the bill filter (1.7), so
-        /// switching them off does nothing and they are never offered as a choice.
+        /// Defs a fixed line of the recipe takes. That line ignores the bill filter, but a line with a choice that also takes the def does
+        /// read it (WorkGiver_DoBill, 1.7): switching it off there works. By the user's decision they are never offered as a choice.
         /// </summary>
         public static HashSet<ThingDef> FixedLineDefs(RecipeDef r)
         {
@@ -623,6 +631,26 @@ namespace BillOrganizer
             if (r?.ingredients == null) return set;
             foreach (IngredientCount ing in r.ingredients)
                 if (ing?.filter != null && ing.IsFixedIngredient && ing.FixedIngredient != null) set.Add(ing.FixedIngredient);
+            return set;
+        }
+
+        /// <summary>
+        /// Materials of the product that the recipe also takes as a fixed ingredient (gorka: 30 devilstrand + 110 of any fabric). The game
+        /// would accept them as the material too; we do not offer them, and switch them off when the player picks materials. Empty when
+        /// hiding them would leave no material at all.
+        /// </summary>
+        public static HashSet<ThingDef> HiddenStuffs(RecipeDef r, ThingDef product)
+        {
+            var set = new HashSet<ThingDef>();
+            if (r?.ingredients == null || product == null || !product.MadeFromStuff) return set;
+            List<IngredientCount> open = r.ingredients.Where(i => i?.filter != null && !i.IsFixedIngredient).ToList();
+            foreach (ThingDef d in FixedLineDefs(r))
+                if (d.IsStuff && d.stuffProps.CanMake(product) && open.Any(i => i.filter.Allows(d))) set.Add(d);
+            if (set.Count == 0) return set;
+            ThingFilter fixedF = r.fixedIngredientFilter, defF = r.defaultIngredientFilter;
+            bool left = GenStuff.AllowedStuffsFor(product).Any(s => !set.Contains(s) && open.Any(i => i.filter.Allows(s))
+                && (fixedF == null || fixedF.AllowedDefCount == 0 || fixedF.Allows(s)) && (defF == null || defF.Allows(s)));
+            if (!left) set.Clear();
             return set;
         }
 

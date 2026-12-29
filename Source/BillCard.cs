@@ -24,6 +24,8 @@ namespace BillOrganizer
         public List<ChoiceLine> lineInfo = new List<ChoiceLine>();
         /// <summary>Ingredient bills with 2+ lines: what the non-default lines allow (fine meal "only pork": [Pork]); null otherwise.</summary>
         public List<ThingDef> restricted;
+        /// <summary>Materials never offered because the recipe already takes them as a fixed ingredient (RecipeEntry.HiddenStuffs).</summary>
+        public HashSet<ThingDef> hidden = new HashSet<ThingDef>();
         public bool CanPick => choices.Count > 1;
     }
 
@@ -62,11 +64,11 @@ namespace BillOrganizer
                 RecipeDef r = b.recipe;
                 ThingFilter fixedF = r.fixedIngredientFilter, defF = r.defaultIngredientFilter, cur = b.ingredientFilter;
                 if (cur == null) return m;
-                // Bill.IsFixedOrAllowedIngredient (1.7): a fixed ingredient (a filter of one def: steel, devilstrand...) is always
-                // accepted and never looks at the bill's filter, so only the ingredients that offer a choice have "materials"
+                // a fixed ingredient line (a filter of one def: steel, devilstrand...) never looks at the bill's filter (1.7), so only
+                // the lines that offer a choice have "materials"
                 var cands = new List<ThingDef>();
                 var seen = new HashSet<ThingDef>();
-                HashSet<ThingDef> fixedOk = RecipeEntry.FixedLineDefs(r); // always accepted by the game: not a choice
+                HashSet<ThingDef> fixedOk = RecipeEntry.FixedLineDefs(r); // never offered as a choice, see HiddenStuffs
                 if (r.ingredients != null)
                     foreach (IngredientCount ing in r.ingredients)
                     {
@@ -92,6 +94,16 @@ namespace BillOrganizer
                 m.isDefault = same;
                 m.none = m.allowed.Count == 0;
                 ThingDef prod = r.ProducedThingDef;
+                m.hidden = RecipeEntry.HiddenStuffs(r, prod);
+                if (!m.isDefault)
+                {
+                    // a hidden material still allowed (bill narrowed before 1.4.6, or set in the vanilla dialog) can be used: the chip
+                    // shows it, so it never says "Hyperweave" or "None" while devilstrand is allowed too. Picking again switches it off
+                    List<ThingDef> extra = m.hidden.Where(cur.Allows).ToList();
+                    m.allowed.AddRange(extra);
+                    m.candidates += extra.Count;
+                    m.none = m.allowed.Count == 0;
+                }
                 if (prod != null && prod.MadeFromStuff)
                 {
                     var set = new HashSet<ThingDef>(cands);
@@ -206,6 +218,9 @@ namespace BillOrganizer
                 {
                     if (b.ingredientFilter == null) return;
                     foreach (ThingDef s in cands) b.ingredientFilter.SetAllow(s, set.Contains(s));
+                    // a hidden material would stay allowed behind the pick: off with it, back to the recipe's default with "Any (default)"
+                    bool any = cands.All(s => set.Contains(s) == (defF == null || defF.Allows(s)));
+                    foreach (ThingDef s in m.hidden) b.ingredientFilter.SetAllow(s, any && (defF == null || defF.Allows(s)));
                     cacheTime = -999f;
                 }, multi, m.isStuff ? null : m.lines);
         }

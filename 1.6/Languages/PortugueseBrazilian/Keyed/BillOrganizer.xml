@@ -62,6 +62,8 @@
 	<BO_BestOnBench>Melhor deste tipo nesta bancada: {0}</BO_BestOnBench>
 	<BO_SecMaterials>Materiais</BO_SecMaterials>
 	<BO_MoreMaterials>+{0} materiais</BO_MoreMaterials>
+	<BO_LessMaterials>Mostrar menos materiais</BO_LessMaterials>
+	<BO_MoreMaterialsTip>Clique: mostra todos os materiais desta receita, ou só os melhores. Clique num material para ver os atributos do item com ele; isso também define o material da próxima tarefa que você adicionar, não o das que já estão na fila.</BO_MoreMaterialsTip>
 	<BO_BestInStockHint>Destacado: o melhor material que você tem em quantidade suficiente.</BO_BestInStockHint>
 	<BO_SecIngredients>Requisitos</BO_SecIngredients>
 	<BO_SingleMaterial>Um único material é usado no item inteiro (sem misturar).</BO_SingleMaterial>
