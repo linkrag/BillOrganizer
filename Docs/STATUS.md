@@ -5,7 +5,6 @@
 Versão atual: **1.4.5** (28/dez/2026), instalada em 1.6 e 1.7. A 1.6 não é testada em jogo há várias rodadas (só compila).
 
 ## Pendente de teste no jogo
-0. **Roupas por camada** (1.4.5; a divisão na alfaiataria e no machining já foi confirmada): (a) **smith**, Torso agora deve abrir em Skin 1 / Middle 1 / Outer 10 (antes exigia 2+ peças em duas camadas e ficava inteiro); (b) clicar no chip Meio mostra também as peças Meio + Exterior, clicar de novo ou trocar de grupo limpa, a contagem bate com a lista; (c) em Favoritos com chip ativo, desmarcar a última peça da camada não prende a lista; (d) linha "Camada" no Comparar; (e) filtro de munição igual a antes.
 1. **Total de itens ao lado das Cópias** (1.4.5): iodeto x4, Padrão, 7 cópias mostra "= 28 itens"; "Fazer X vezes" 50 com 1 cópia, "= 200 itens"; "Até X" e "Sempre" sem o texto; tooltip legível.
 2. **Compat [LFS] UI Rethemed** (1.4.3, `LfsCompat.cs`): coluna "Bebês" à direita de "Going" no abate automático, com o toggle mudando Total/Young/Going; botão "Força-tarefa" na barra de título da aba Trabalho, com status e Encerrar; com as janelas tematizadas desligadas, volta a coluna/botão vanilla. Se a coluna cobrir "Going", o transpiler não pegou (o log diria "expected 1 NameWidth call").
 3. **Entrada da lista de recursos** (1.4.4/1.4.5, `ReadoutInput`; abas da inspeção e Architect do LFS já confirmados): rolar e clicar sob a aba Gear não mexe na lista; clique, Ctrl/Shift+clique, clique direito e rolagem normais fora disso; o mesmo com o readout vanilla e com o painel de fixados; a busca perde o foco ao clicar numa janela.
@@ -18,6 +17,9 @@ Versão atual: **1.4.5** (28/dez/2026), instalada em 1.6 e 1.7. A 1.6 não é te
 ## Pendente com o usuário
 - "Atualizar na Oficina" e colar a `Docs/WORKSHOP_DESCRIPTION.txt` (a Steam recusou a versão anterior em 28/dez; já encurtada).
 - `git push`: commits locais à frente do `origin/main`.
+
+## Bugs abertos
+- **Comparar pinta Trabalho e Habilidade ao contrário** (visto em print de 29/dez/2026: Work 300 vermelho, 334 verde). `RecipeDetail.DrawCompare` trata o maior como melhor em toda linha; nessas duas o menor é melhor. Não corrigido.
 
 ## Riscos conhecidos
 - "Dá para fazer" usa o `ResourceCounter`: não vê itens fora de estoque; ingrediente que não é recurso contado fica "desconhecido".
