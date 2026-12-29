@@ -63,6 +63,7 @@
 [list]
 [*]"+N more materials" opens the whole list: click any material to see the item's stats with it.
 [*]Materials a recipe already takes as a fixed ingredient are no longer offered as its material, and picking materials in the queue now blocks them.
+[*]Fixed: Compare colors of work and skill (lowest is best).
 [/list]
 [b]1.4.5[/b] (2026-12-28)
 [list]

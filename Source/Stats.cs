@@ -15,6 +15,8 @@ namespace BillOrganizer
         public Func<RecipeEntry, float> get;
         public Func<float, string> fmt;
         public float width = 66f;
+        /// <summary>Less is better (work, minimum skill): Compare paints the lowest value green and the highest red.</summary>
+        public bool lowerIsBetter;
         /// <summary>Optional text for the detail panel (e.g. "12-34 mm" across materials); null = just fmt(get(e)).</summary>
         public Func<RecipeEntry, string> detail;
         /// <summary>Text for columns built at runtime (a bonus stat: its own StatDef label), instead of the BO_Stat_ key.</summary>
@@ -72,8 +74,8 @@ namespace BillOrganizer
             detail = e => RangeText(e.coldMin, e.cold, ColdFmt),
         };
 
-        public static readonly StatInfo Work = new StatInfo { key = "work", color = new Color(0.62f, 0.7f, 0.85f), get = e => e.work, fmt = v => v.ToStringWorkAmount(), width = 58f };
-        public static readonly StatInfo Skill = new StatInfo { key = "skill", color = new Color(0.8f, 0.65f, 1f), get = e => e.minSkill, fmt = v => v.ToString("0"), width = 48f };
+        public static readonly StatInfo Work = new StatInfo { key = "work", color = new Color(0.62f, 0.7f, 0.85f), get = e => e.work, fmt = v => v.ToStringWorkAmount(), width = 58f, lowerIsBetter = true };
+        public static readonly StatInfo Skill = new StatInfo { key = "skill", color = new Color(0.8f, 0.65f, 1f), get = e => e.minSkill, fmt = v => v.ToString("0"), width = 48f, lowerIsBetter = true };
         public static readonly StatInfo Value = new StatInfo { key = "value", color = new Color(0.95f, 0.85f, 0.5f), get = e => e.value, fmt = v => v < 1f ? v.ToString("0.##") : v.ToString("0.#"), width = 56f };
 
         /// <summary>Batches the stock allows (NaN = unknown). A column and sort key; the detail panel draws it in its own line.</summary>

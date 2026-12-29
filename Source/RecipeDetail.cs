@@ -850,12 +850,13 @@ namespace BillOrganizer
                 bool bonusRow = s.labelOverride != null; // a bonus stat: no best/worst colors (StatDef does not say which way is better)
                 Ui.TextFit(new Rect(0f, y, labelW, 24f), s.Label, Ui.Dim);
                 if (bonusRow) TooltipHandler.TipRegion(new Rect(0f, y, labelW, 24f), s.Tip);
-                float best = vals.Where(v => !float.IsNaN(v)).DefaultIfEmpty(float.NaN).Max();
-                float worst = vals.Where(v => !float.IsNaN(v)).DefaultIfEmpty(float.NaN).Min();
+                float max = vals.Where(v => !float.IsNaN(v)).DefaultIfEmpty(float.NaN).Max();
+                float min = vals.Where(v => !float.IsNaN(v)).DefaultIfEmpty(float.NaN).Min();
+                Color high = s.lowerIsBetter ? Ui.Bad : Ui.Good, low = s.lowerIsBetter ? Ui.Good : Ui.Bad;
                 for (int i = 0; i < vals.Length; i++)
                 {
                     Color c = Color.white;
-                    if (!bonusRow && pinned.Count > 1 && !float.IsNaN(vals[i]) && Mathf.Abs(best - worst) > 0.0001f) c = vals[i] >= best ? Ui.Good : vals[i] <= worst ? Ui.Bad : Color.white;
+                    if (!bonusRow && pinned.Count > 1 && !float.IsNaN(vals[i]) && max - min > 0.0001f) c = vals[i] >= max ? high : vals[i] <= min ? low : Color.white;
                     Ui.Text_(new Rect(labelW + i * colW, y, colW - 6f, 24f), float.IsNaN(vals[i]) ? Ui.None : s.fmt(vals[i]), c, TextAnchor.MiddleLeft);
                 }
                 y += 24f;
