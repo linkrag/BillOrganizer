@@ -5,7 +5,6 @@
 Versão atual: **1.4.6** (29/dez/2026), instalada em 1.6 e 1.7. A 1.6 não é testada em jogo há várias rodadas (só compila).
 
 ## Pendente de teste no jogo
-- **Cores do Comparar** (1.4.6, `StatInfo.lowerIsBetter`): com 2 ou 3 receitas fixadas, o menor Trabalho e a menor Habilidade em verde e o maior em vermelho; dano, armadura e Valor como antes (maior em verde).
 1. **Total de itens ao lado das Cópias** (1.4.5): iodeto x4, Padrão, 7 cópias mostra "= 28 itens"; "Fazer X vezes" 50 com 1 cópia, "= 200 itens"; "Até X" e "Sempre" sem o texto; tooltip legível.
 2. **Compat [LFS] UI Rethemed** (1.4.3, `LfsCompat.cs`): coluna "Bebês" à direita de "Going" no abate automático, com o toggle mudando Total/Young/Going; botão "Força-tarefa" na barra de título da aba Trabalho, com status e Encerrar; com as janelas tematizadas desligadas, volta a coluna/botão vanilla. Se a coluna cobrir "Going", o transpiler não pegou (o log diria "expected 1 NameWidth call").
 3. **Entrada da lista de recursos** (1.4.4/1.4.5, `ReadoutInput`; abas da inspeção e Architect do LFS já confirmados): rolar e clicar sob a aba Gear não mexe na lista; clique, Ctrl/Shift+clique, clique direito e rolagem normais fora disso; o mesmo com o readout vanilla e com o painel de fixados; a busca perde o foco ao clicar numa janela.
